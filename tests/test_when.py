@@ -163,6 +163,13 @@ class FiredTest(HomeCase):
                          set())
         # desk files are not repository work
         self.assertEqual(wh.repos_touched(bash(f"cat {self.home}/contexts/acme/context.md"), s), set())
+        # …and a relative path is one too when the command runs inside DESK_HOME
+        inside = str(self.home / "contexts/acme")
+        self.assertEqual(wh.repos_touched(bash("cat projects/shop-api/local.md", inside), s), set())
+        self.assertEqual(wh.repos_touched(bash(f"cd {self.home} && cat contexts/acme/projects/shop-api/x.md"), s),
+                         set())
+        self.assertEqual(wh.repos_touched(bash("ls /gone/shop-api", inside), s), {"shop-api"})
+        self.assertEqual(wh.repos_touched(bash("cat projects/shop-api/local.md", "/elsewhere"), s), {"shop-api"})
         self.assertEqual(wh.repos_touched(wh.Call(tool="Edit", input={"file_path": str(api / "x.py")}), s),
                          {"shop-api"})
 

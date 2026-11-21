@@ -619,5 +619,9 @@ def repos_touched(call, session):
         # a heredoc body is data (a note being written, a script's strings), not work
         text = _strip_home(without_heredocs(call.command), session.home)
         text = re.sub(r"\b[a-z][a-z0-9+.-]*://\S+", " ", text)
+        if homelib.is_inside(effective_cwd(call.command, call.cwd), session.home):
+            # run from inside DESK_HOME, a relative path is a desk file too
+            # (`cat contexts/acme/projects/shop-api/x.md`), not a checkout that is gone
+            text = re.sub(r"(?<![\w/~$.{}-])[\w.-]+(?:/[\w.*-]+)+", " ", text)
         repos |= {r for r in session.known_repos() if re.search(r"/" + re.escape(r) + r"(?![\w.-])", text)}
     return repos
