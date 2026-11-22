@@ -45,12 +45,12 @@ def root(home):
 def now_files(home):
     """Thread indexes: the root now.md (threads about the desk), then each context's."""
     home = Path(home)
-    return [p for p in [root(home) / "now.md", *sorted(home.glob("contexts/*/now.md"))] if p.exists()]
+    return [p for p in [root(home) / "now.md", *sorted(home.glob(homelib.contexts_dir(home) + "/*/now.md"))] if p.exists()]
 
 
 def thread_files(home):
     home = Path(home)
-    return sorted((root(home) / "threads").glob("*.md")) + sorted(home.glob("contexts/*/threads/*.md"))
+    return sorted((root(home) / "threads").glob("*.md")) + sorted(home.glob(homelib.contexts_dir(home) + "/*/threads/*.md"))
 
 
 def open_threads(home):

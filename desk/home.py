@@ -126,8 +126,8 @@ class Rule:
         return frontmatter.body(self.text())
 
 
-def _scope(rel_parts):
-    if len(rel_parts) >= 3 and rel_parts[0] == "contexts":
+def _scope(rel_parts, root="contexts"):
+    if len(rel_parts) >= 3 and rel_parts[0] == root:
         ctx = rel_parts[1]
         if len(rel_parts) >= 5 and rel_parts[2] == "projects":
             return ctx, rel_parts[3]
@@ -179,7 +179,7 @@ def load_rules(home=None, include_untiered=False):
 
 def _rule(home, p, fm, error):
     rel = p.relative_to(home)
-    ctx, repo = _scope(rel.parts)
+    ctx, repo = _scope(rel.parts, contexts_dir(home))
     return Rule(path=p, rel=rel.as_posix(), fm=fm, context=ctx, repo=repo, error=error)
 
 
@@ -189,6 +189,7 @@ class Context:
     name: str
     path: Path
     fm: dict = field(default_factory=dict)
+    hub_name: str = "context.md"
 
     @property
     def match(self):
@@ -197,7 +198,7 @@ class Context:
 
     @property
     def hub(self):
-        return self.path / "context.md"
+        return self.path / self.hub_name
 
     def repos(self):
         d = self.path / "projects"
@@ -214,13 +215,14 @@ class Context:
 
 
 def load_contexts(home=None):
-    root = Path(home or desk_home()) / "contexts"
+    home = Path(home or desk_home())
+    root, name = home / contexts_dir(home), hub_file(home)
     out = []
     for d in sorted(root.iterdir()) if root.is_dir() else []:
-        hub = d / "context.md"
+        hub = d / name
         if d.is_dir() and hub.exists():
             fm, _ = frontmatter.read(hub)
-            out.append(Context(d.name, d, fm))
+            out.append(Context(d.name, d, fm, name))
     return out
 
 
@@ -235,7 +237,7 @@ def pick_context(contexts, session_dir, remotes):
     here = Path(session_dir or ".").expanduser()
     for c in contexts:
         if is_inside(here, c.path):
-            return c, f"папка сессии contexts/{c.name}/"
+            return c, f"папка сессии {c.path.parent.name}/{c.name}/"
     for c in contexts:
         m = c.match
         if remotes and any(r and str(r) in remotes for r in frontmatter.as_list(m.get("remote"))):
@@ -352,11 +354,26 @@ def config(home=None):
     return _load_config(Path(home or desk_home()) / CONFIG_FILE)
 
 
+def _layout(home=None):
+    lay = config(home).get("layout")
+    return lay if isinstance(lay, dict) else {}
+
+
+def contexts_dir(home=None):
+    """The folder of contexts under DESK_HOME: `contexts`, or `layout: {contexts: <dir>}`."""
+    return str(_layout(home).get("contexts") or "contexts")
+
+
+def hub_file(home=None):
+    """The file that makes a folder a context: `context.md`, or `layout: {hub: <file>}`."""
+    return str(_layout(home).get("hub") or "context.md")
+
+
 def context_config(home, context):
     """`contexts/<context>/desk.yml` — what a place adds (its named triggers)."""
     if not context:
         return {}
-    return _load_config(Path(home or desk_home()) / "contexts" / str(context) / CONFIG_FILE)
+    return _load_config(Path(home or desk_home()) / contexts_dir(home) / str(context) / CONFIG_FILE)
 
 
 def _load_config(f):

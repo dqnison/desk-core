@@ -143,7 +143,7 @@ def _check_config(home, f, out, root):
         out.add(home, f, None, "config", "desk.yml is not a mapping")
         return
     allowed = (("triggers", "portable", "entry", "header", "require_tier", "interfaces", "journal",
-                "meta_goal", "worktree", "threads", "sweep", "checkout", "measure") if root
+                "meta_goal", "worktree", "threads", "sweep", "checkout", "measure", "layout") if root
                else ("triggers", "branches"))
     unknown = [k for k in raw if k not in allowed]
     if unknown:
@@ -181,7 +181,7 @@ def check_contexts(home, out):
         if m.get("default") is True:
             defaults.append(c.name)
     if len(defaults) > 1:
-        out.add(home, Path(home) / "contexts", None, "contexts",
+        out.add(home, Path(home) / homelib.contexts_dir(home), None, "contexts",
                 f"more than one default context: {', '.join(defaults)}")
 
 
@@ -303,16 +303,16 @@ def check_interfaces(home, untiered, out):
     if not names:
         return
     names = set(names) if isinstance(names, dict) else {str(n) for n in frontmatter.as_list(names)}
-    by_name = {}
+    by_name, cdir = {}, homelib.contexts_dir(home)
     for r in untiered:
         parts = Path(r.rel).parts
         if homelib.NOT_RULES & set(parts):
             continue
         stem = Path(r.rel).stem
-        if parts[0] == "contexts" and "projects" in parts and stem not in names:
+        if parts[0] == cdir and "projects" in parts and stem not in names:
             out.add(home, r.path, 1, "interfaces",
                     f"имя {stem!r} не из словаря интерфейсов desk.yml: {', '.join(sorted(names))}")
-        if parts[0] == "contexts" or stem in names:
+        if parts[0] == cdir or stem in names:
             by_name.setdefault(stem, []).append(r)
     for stem, rs in sorted(by_name.items()):
         if len({r.tier for r in rs}) > 1:

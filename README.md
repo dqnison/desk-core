@@ -344,7 +344,8 @@ extension):
 header: true                      # session header as the first block (a widget in the desktop app)
 journal: journal                  # session journal: a line on exit, the tail at start
 meta_goal: 25                     # with journal: header signal when > 25 % of 7-day sessions ran in DESK_HOME
-threads: true                     # threads: desk lint checks thread files and now.md
+threads: true                     # threads: desk lint checks thread files and now.md; {root: meta} keeps the desk's own under meta/
+layout: {contexts: places, hub: place.md}  # another name for the folder of contexts and for their hub file
 sweep: true                       # summary of worktrees and docker stacks at start
 checkout: {auto: true}            # an idle checkout (clean, pushed) is brought to its base by the hook
 worktree: {branch: 'wip/{name}'}  # branch of the session worktree; hook: desk init --hooks --worktree

@@ -36,7 +36,7 @@ def portable(path, home):
     globs = as_list(homelib.config(home).get("portable"))
     if globs:
         return any(glob_match(str(g), rel) for g in globs)
-    return not rel.startswith("contexts/")
+    return not rel.startswith(homelib.contexts_dir(home) + "/")
 
 
 def all_words(home):
@@ -65,7 +65,7 @@ def place_words_live(call, session):
     paths, words = _portable_hits(call, session.home)
     if words:
         return ("ask", "desk: имена контекста в переносимом слое (" + ", ".join(words)
-                + "): факт — в contexts/<контекст>/, правило — без имён, между ними ссылка. "
+                + "): факт — в папке контекста, правило — без имён, между ними ссылка. "
                   f"Осознанно — пометить строку маркером {OK_MARK}.")
     return None
 

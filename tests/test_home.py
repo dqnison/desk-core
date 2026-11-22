@@ -85,3 +85,24 @@ class HomeTest(HomeCase):
         self.assertEqual(home.repo_name("origin\thttps://example.com/acme/web.git (fetch)"), "web")
         self.assertEqual(home.repo_name("origin\tgit@example.com:acme/web (fetch)"), "web")
         self.assertEqual(home.repo_name(""), "")
+
+
+class LayoutTest(HomeCase):
+    """`layout:` of desk.yml renames the folder of contexts and their hub file."""
+    files = {
+        "desk.yml": "layout: {contexts: places, hub: place.md}\n",
+        "desk.md": "---\ntier: import\n---\n# Desk\n",
+        "places/acme/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Acme\n",
+        "places/acme/desk.yml": "triggers:\n  mr:\n    - command: 'glab'\n",
+        "places/acme/projects/shop-api/local.md": "---\ntier: session\n---\n",
+        "contexts/old/context.md": "---\ntier: session\n---\n# not a context any more\n",
+    }
+
+    def test_contexts_live_under_the_configured_folder(self):
+        ctxs = home.load_contexts(self.home)
+        self.assertEqual([(c.name, c.hub.name) for c in ctxs], [("acme", "place.md")])
+        rules = {r.rel: r for r in home.load_rules(self.home)}
+        r = rules["places/acme/projects/shop-api/local.md"]
+        self.assertEqual((r.context, r.repo), ("acme", "shop-api"))
+        self.assertIsNone(rules["contexts/old/context.md"].context)
+        self.assertIn("mr", home.context_config(self.home, "acme").get("triggers", {}))
