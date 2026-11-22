@@ -60,17 +60,17 @@ def _portable_hits(call, home):
     return paths, sorted({w for _, w in place_hits(call.new_text(), all_words(home))})
 
 
-@ext.live("place-words", "в переносимом слое нет имён контекстов")
+@ext.live("place-words", "в переносимом слое нет имён мест")
 def place_words_live(call, session):
     paths, words = _portable_hits(call, session.home)
     if words:
-        return ("ask", "desk: имена контекста в переносимом слое (" + ", ".join(words)
-                + "): факт — в папке контекста, правило — без имён, между ними ссылка. "
+        return ("ask", "desk: имена места в переносимом слое (" + ", ".join(words)
+                + "): факт — в папке места, правило — без имён, между ними ссылка. "
                   f"Осознанно — пометить строку маркером {OK_MARK}.")
     return None
 
 
-@ext.compliance("place-words", "в переносимом слое нет имён контекстов")
+@ext.compliance("place-words", "в переносимом слое нет имён мест")
 def place_words_cases(record, home):
     cases = []
     for ev in record["events"]:
@@ -83,7 +83,7 @@ def place_words_cases(record, home):
     return cases
 
 
-@ext.lint("place-words", "имена контекстов в переносимом слое")
+@ext.lint("place-words", "имена мест в переносимом слое")
 def place_words_lint(home):
     words = all_words(home)
     out = []
@@ -92,7 +92,7 @@ def place_words_lint(home):
     for p in homelib.iter_markdown(home):
         if portable(p, home):
             for n, w in place_hits(p.read_text(encoding="utf-8", errors="replace"), words):
-                out.append((p, n, f"имя контекста `{w}` в переносимом слое"))
+                out.append((p, n, f"имя места `{w}` в переносимом слое"))
     return out
 
 

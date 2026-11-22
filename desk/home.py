@@ -247,8 +247,8 @@ def pick_context(contexts, session_dir, remotes):
             return c, "путь сессии"
     for c in contexts:
         if c.match.get("default") is True:
-            return c, "контекст по умолчанию"
-    return None, "ни один контекст не подошёл"
+            return c, "место по умолчанию"
+    return None, "ни одно место не подошло"
 
 
 # ---------------------------------------------------------------- session

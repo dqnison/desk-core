@@ -88,7 +88,7 @@ def frame(h, now=None):
     rows = list(h.rows)
     if len(head) > FRAME_W - 2:
         head = f"╭─ 💻 desk · {now:%d.%m %H:%M} "
-        rows = [Line("контекст", h.title, "🧭", "compass"), *rows]
+        rows = [Line("место", h.title, "🧭", "compass"), *rows]
 
     def lines(items):
         out = []

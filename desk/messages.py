@@ -8,8 +8,8 @@ READ_HINT = ("Если текст ниже усечён харнессом (pers
 
 def context_line(ctx, basis, home):
     if ctx is None:
-        return f"{MARK} Активный контекст не выбран ({basis}): действуют только общие правила {home}."
-    return f"{MARK} Активный контекст: {ctx} (выбран: {basis})."
+        return f"{MARK} Активное место не выбрано ({basis}): действуют только общие правила {home}."
+    return f"{MARK} Активное место: {ctx} (выбран: {basis})."
 
 
 def slot_head(slot, used, labels):

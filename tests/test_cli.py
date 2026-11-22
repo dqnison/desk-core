@@ -55,7 +55,7 @@ class TemplateTest(HomeCase):
         os.environ["DESK_HOME"] = str(ROOT / "desk/template")
         api = git_checkout(self.tmp / "shop-api", "git@git.example.com:acme/shop-api.git")
         code, out = run_cli("why", "billing/pay.py", "--tool", "Edit", "--content", "x", "--cwd", str(api))
-        self.assertIn("Контекст: example", out)
+        self.assertIn("Место: example", out)
         self.assertIn("ask  paid-billing", out)
         self.assertIn("Итог хука (первый вызов в сессии): ask", out)
 

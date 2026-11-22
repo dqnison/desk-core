@@ -147,12 +147,12 @@ class HookTest(HomeCase):
     def test_session_start_hub_first_and_scope(self):
         head = ctx_of(run_hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "s1",
                                 "cwd": str(self.api)}, "--slot", "0", "--slots", "2"))
-        self.assertIn("Активный контекст: acme", head)
+        self.assertIn("Активное место: acme", head)
         self.assertNotIn("Acme hub", head)
         out = run_hook({"hook_event_name": "SessionStart", "source": "startup", "session_id": "s1",
                         "cwd": str(self.api)}, "--slot", "1", "--slots", "2")
         text = ctx_of(out)
-        self.assertNotIn("Активный контекст", text)
+        self.assertNotIn("Активное место", text)
         self.assertLess(text.index("Acme hub"), text.index("shop-api local"))
         self.assertIn("loop body", text)
         self.assertNotIn("web local", text)

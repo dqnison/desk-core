@@ -24,7 +24,7 @@ class RenderTest(unittest.TestCase):
         h = hdr.Header("acme → " + "x" * 70)
         box = hdr.frame(h)[1:-1]
         self.assertTrue(len(box[0]) <= hdr.FRAME_W + 1 and "acme" not in box[0])
-        self.assertTrue(box[1].startswith("│ 🧭 контекст  acme"))
+        self.assertTrue(box[1].startswith("│ 🧭 место     acme"))
 
     def test_widget_marks_signals_with_warning_tint(self):
         h = hdr.Header("personal")
@@ -81,4 +81,4 @@ def rows(ev):
         self.write({"desk.yml": "header: false\n"})
         text = self.start()
         self.assertNotIn("desk_session_header", text)
-        self.assertIn("Активный контекст", text)
+        self.assertIn("Активное место", text)
