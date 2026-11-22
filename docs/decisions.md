@@ -52,8 +52,8 @@ hidden by the harness in a persisted file.
   it and also covers a rule read by hand.
 - `deny` carries the rule text like `ask` and the gate do; the old deny sent only
   the reason.
-- `skip_in:` takes context names plus `desk`, not a fixed pair.
-- Contexts declare `match: {remote, path, default}`; the old code scraped
+- `skip_in:` takes place names plus `desk`, not a fixed pair.
+- Places declare `match: {remote, path, default}`; the old code scraped
   backticked domains out of the hub's prose and hardcoded the `personal` fallback.
 - Paths are compared as paths: the old `DESK in path` substring test counted
   `~/desk-core/…` as a desk file.
@@ -81,9 +81,9 @@ Engine changes it caused:
 - `desk: true` — any command from a shell already in DESK_HOME, writes into it,
   or a git command that changes something pointed there (`cd`, `git -C`). The first
   version counted `cd ~/desk && grep …` from another session: reading, not touching.
-- Repository rules follow the touched repository into a session of another context
+- Repository rules follow the touched repository into a session of another place
   (paid code stays guarded wherever the edit comes from); only a repo name known to
-  two contexts falls back to the active one.
+  two places falls back to the active one.
 - Unparsable YAML in a file without `tier:` (a skill manifest) is not a lint error;
   block scalars `|`/`>` are parsed.
 - A `git commit` line inside a heredoc body is not a commit: the old guard denied a

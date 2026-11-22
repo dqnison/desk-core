@@ -62,7 +62,7 @@ def settings(root, home=None):
     try:
         from . import checkout, home as homelib
         s = homelib.session_from({"cwd": str(root)}, home, project_dir="")
-        integration = checkout.branches(s.home, s.context_name, s.repo)[0] if s.context else ""
+        integration = checkout.branches(s.home, s.place_name, s.repo)[0] if s.place else ""
         pattern = str((homelib.config(s.home).get("worktree") or {}).get("branch") or "{name}")
         return integration, pattern
     except Exception as e:     # the tree is needed anyway

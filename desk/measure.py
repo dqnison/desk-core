@@ -121,7 +121,7 @@ def reach(rules, records, home):
             call = _call(ev, rec["cwd"])
             repos = wh.repos_touched(call, s) if not call.is_prompt else {s.repo}
             scoped = [r for r in live if r.rel not in first and homelib.in_scope(r, s, repos)]
-            for f in wh.fired(scoped, call, home, s.context_name):
+            for f in wh.fired(scoped, call, home, s.place_name):
                 first[f.rule.rel] = (f.rule, i)
         for rel, (rule, i) in first.items():
             out[rel][0] += 1
@@ -147,7 +147,7 @@ def trigger_reach(rules, records, home):
         s = sessions.of(rec["cwd"])
         if s.in_home or not _since_ok(rec, floor):
             continue
-        named = wh.named_triggers(home, s.context_name)
+        named = wh.named_triggers(home, s.place_name)
         events, first = rec["events"], {}
         for i, ev in enumerate(events):
             if ev["kind"] not in ("tool_use", "user_text"):

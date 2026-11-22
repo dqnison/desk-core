@@ -43,7 +43,7 @@ class ShellParsingTest(HomeCase):
     def test_globs(self):
         g = wh.glob_match
         self.assertTrue(g("**/now.md", "now.md"))
-        self.assertTrue(g("**/now.md", "contexts/acme/now.md"))
+        self.assertTrue(g("**/now.md", "places/acme/now.md"))
         self.assertTrue(g("billing/", "billing/a/b.py"))
         self.assertTrue(g("billing/*.py", "billing/a.py"))
         self.assertFalse(g("billing/*.py", "billing/a/b.py"))
@@ -90,9 +90,9 @@ class MatchTest(HomeCase):
 
     def test_paths_relative_to_checkout_and_home(self):
         self.write({"now.md": "x"})
-        call = wh.Call(tool="Edit", input={"file_path": str(self.home / "contexts/acme/now.md")})
+        call = wh.Call(tool="Edit", input={"file_path": str(self.home / "places/acme/now.md")})
         self.assertTrue(self.m({"paths": "**/now.md"}, call))
-        self.assertTrue(self.m({"paths": "contexts/"}, call))
+        self.assertTrue(self.m({"paths": "places/"}, call))
         self.assertFalse(self.m({"paths": "process/"}, call))
 
     def test_repo_rule_paths_only_in_that_repo(self):
@@ -125,7 +125,7 @@ class FiredTest(HomeCase):
     files = {
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n  - prompt: commit\n---\n",
         "process/logs.md": "---\ntier: action\nwhen:\n  - tool: 'mcp__metrics*'\n    gate: true\n---\n",
-        "contexts/acme/context.md": "---\nmatch: {remote: example.com}\n---\n",
+        "places/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
     }
 
     def test_fired_and_gate(self):
@@ -138,10 +138,10 @@ class FiredTest(HomeCase):
         self.assertTrue(got[0].gated)
 
     def test_repos_touched(self):
-        self.write({"contexts/acme/projects/shop-api/local.md": "---\ntier: session\n---\n"})
+        self.write({"places/acme/projects/shop-api/local.md": "---\ntier: session\n---\n"})
         api = git_checkout(self.tmp / "src/shop-api", "git@example.com:acme/shop-api.git")
         s = home.session_from({"cwd": "/"}, self.home)
-        s.context = home.load_contexts(self.home)[0]
+        s.place = home.load_places(self.home)[0]
         self.assertEqual(wh.repos_touched(bash(f"cd {api} && ls"), s), {"shop-api"})
         self.assertEqual(wh.repos_touched(bash("ls /src/shop-api-old"), s), set())
         # a worktree in a directory of another name is still its repo (by remote)
@@ -155,18 +155,18 @@ class FiredTest(HomeCase):
         s.home = self.home
         os.environ["HOME"], old_home = str(self.tmp), os.environ.get("HOME")
         try:
-            self.assertEqual(wh.repos_touched(bash("cat ~/home/contexts/acme/projects/shop-api/x.md"), s), set())
-            self.assertEqual(wh.repos_touched(bash("cat $HOME/home/contexts/acme/projects/shop-api/x.md"), s), set())
+            self.assertEqual(wh.repos_touched(bash("cat ~/home/places/acme/projects/shop-api/x.md"), s), set())
+            self.assertEqual(wh.repos_touched(bash("cat $HOME/home/places/acme/projects/shop-api/x.md"), s), set())
         finally:
             os.environ["HOME"] = old_home
         self.assertEqual(wh.repos_touched(bash("curl https://git.example.com/acme/shop-api/-/merge_requests/1"), s),
                          set())
         # desk files are not repository work
-        self.assertEqual(wh.repos_touched(bash(f"cat {self.home}/contexts/acme/context.md"), s), set())
+        self.assertEqual(wh.repos_touched(bash(f"cat {self.home}/places/acme/place.md"), s), set())
         # …and a relative path is one too when the command runs inside DESK_HOME
-        inside = str(self.home / "contexts/acme")
+        inside = str(self.home / "places/acme")
         self.assertEqual(wh.repos_touched(bash("cat projects/shop-api/local.md", inside), s), set())
-        self.assertEqual(wh.repos_touched(bash(f"cd {self.home} && cat contexts/acme/projects/shop-api/x.md"), s),
+        self.assertEqual(wh.repos_touched(bash(f"cd {self.home} && cat places/acme/projects/shop-api/x.md"), s),
                          set())
         self.assertEqual(wh.repos_touched(bash("ls /gone/shop-api", inside), s), {"shop-api"})
         self.assertEqual(wh.repos_touched(bash("cat projects/shop-api/local.md", "/elsewhere"), s), {"shop-api"})
@@ -186,9 +186,9 @@ class WriteTargetsTest(unittest.TestCase):
             self.assertIn(p, targets)
 
     def test_python_heredoc_write_and_read(self):
-        write = ('~/.venv/bin/python - <<\'PY\'\nimport io\np = "/Users/x/desk/contexts/a/db.md"\n'
+        write = ('~/.venv/bin/python - <<\'PY\'\nimport io\np = "/Users/x/desk/places/a/db.md"\n'
                  's = io.open(p, encoding="utf-8").read()\nio.open(p, "w", encoding="utf-8").write(s)\nPY')
-        self.assertIn("/Users/x/desk/contexts/a/db.md", wh.write_targets(write))
+        self.assertIn("/Users/x/desk/places/a/db.md", wh.write_targets(write))
         read = 'python3 - <<\'PY\'\nprint(open("/Users/x/desk/a.md").read())\nPY'
         self.assertEqual(wh.write_targets(read), [])
 

@@ -1,7 +1,7 @@
 """The session's checkout against its base branch: where it stands, bringing an idle
 checkout to the base, and whether another live session works in it.
 
-Branches are data of a place: `branches:` in `contexts/<place>/desk.yml` —
+Branches are data of a place: `branches:` in `places/<place>/desk.yml` —
 `integration`, `production`, and `repos: {<repo>: {integration, production}}` for a
 repository that differs. No integration branch known — nothing is said.
 
@@ -41,10 +41,10 @@ def git(cwd, *args, timeout=5):
     return r.stdout.strip() if r.returncode == 0 else ""
 
 
-def branches(home, context, repo=""):
+def branches(home, place, repo=""):
     """(integration, production) for a repository of a place: its own entry under
     `repos:` per key, else the place's."""
-    raw = homelib.context_config(home, context).get("branches") or {}
+    raw = homelib.place_config(home, place).get("branches") or {}
     own = ((raw.get("repos") or {}).get(repo) or {}) if repo else {}
     return tuple(str(own.get(k) or raw.get(k) or "") for k in ("integration", "production"))
 
@@ -209,7 +209,7 @@ def busy(cwd, session, st, **kw):
     if peers:
         reasons.append("в нём работает другая сессия ассистента — " + ", ".join(
             f"{p.sid[:8]} ({'ход неизвестен' if p.minutes is None else f'ход {p.minutes} мин назад'})" for p in peers))
-    if st is not None and st.head != st.integration and ext.in_work_of((st.head,), session.context) is True:
+    if st is not None and st.head != st.integration and ext.in_work_of((st.head,), session.place) is True:
         reasons.append(f"ветка {st.head} — задача в работе")
     return reasons
 
@@ -217,9 +217,9 @@ def busy(cwd, session, st, **kw):
 @ext.on("SessionStart")
 def on_start(ev):
     s, h = ev.session, ev.header
-    if s.in_home or s.context is None:
+    if s.in_home or s.place is None:
         return None
-    integration, _ = branches(s.home, s.context_name, s.repo)
+    integration, _ = branches(s.home, s.place_name, s.repo)
     if not integration:
         return None
     cwd = checkout_of(s)

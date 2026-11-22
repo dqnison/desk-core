@@ -64,7 +64,7 @@ class Event:
 def on(event):
     """`fn(ev: Event) -> str | None` for SessionStart, UserPromptSubmit, PreToolUse,
     PostToolUse or SessionEnd: the text goes to the model with the hook's output
-    (SessionStart — after the context line; SessionEnd output is dropped). For what
+    (SessionStart — after the place line; SessionEnd output is dropped). For what
     the engine does not do itself: a session header, checkout state, a journal."""
     def wrap(fn):
         EVENTS.setdefault(event, []).append(fn)
@@ -108,21 +108,21 @@ def checkouts_of(session):
 
 
 def in_work(fn):
-    """`fn(names, context) -> True | False | None` — is the work on a branch alive (a
+    """`fn(names, place) -> True | False | None` — is the work on a branch alive (a
     tracker status of its task, say). `names` — the branch and, for a worktree, its
-    folder; `context` — the place of the checkout (desk.home.Context or None). Used by
+    folder; `place` — the place of the checkout (desk.home.Place or None). Used by
     checkout busy and worktree verdicts."""
     IN_WORK.append(fn)
     return fn
 
 
-def in_work_of(names, context):
+def in_work_of(names, place):
     """True when any resolver says so; False when one says no and none says yes;
     None — nobody knows."""
     seen = None
     for fn in IN_WORK:
         try:
-            r = fn(tuple(names), context)
+            r = fn(tuple(names), place)
         except Exception:
             r = None
         if r is True:

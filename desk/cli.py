@@ -75,7 +75,7 @@ def cmd_why(a):
     repos = {session.repo} if call.is_prompt else wh.repos_touched(call, session)
     scoped = [r for r in good if homelib.in_scope(r, session, repos)]
     print(f"DESK_HOME: {home}")
-    print(f"Место: {session.context_name or '—'} ({session.basis}); репозиторий: {session.repo or '—'}"
+    print(f"Место: {session.place_name or '—'} ({session.basis}); репозиторий: {session.repo or '—'}"
           + (f"; затронуты: {', '.join(sorted(repos))}" if repos - {session.repo} else ""))
     shown = json.dumps(call.input, ensure_ascii=False)
     what = f"реплика «{call.prompt}»" if call.is_prompt else f"{call.tool} {shown if len(shown) <= 160 else shown[:80] + ' … ' + shown[-70:]}"
@@ -86,7 +86,7 @@ def cmd_why(a):
     if broken:
         print("Не разобраны (lint): " + ", ".join(broken))
 
-    fired = dl.order_action(wh.fired(hook.deliverable(good, session, repos), call, home, session.context_name))
+    fired = dl.order_action(wh.fired(hook.deliverable(good, session, repos), call, home, session.place_name))
     print("\nСработают правила:" if fired else "\nНи одно правило не сработало.")
     for f in fired:
         gate = "  [gate]" if f.gated else ""
@@ -222,7 +222,7 @@ def cmd_doctor(a):
         ok = False
         print("не разобраны: " + ", ".join(broken))
     s = homelib.session_from({"cwd": str(Path(".").resolve())}, home, project_dir="")
-    print(f"место здесь: {s.context_name or '—'} ({s.basis})")
+    print(f"место здесь: {s.place_name or '—'} ({s.basis})")
     errs = ext.load(home)
     print(f"расширений с ошибкой: {len(errs)}" + "".join(f"\n  {n}: {e}" for n, e in errs))
     if homelib.quiet():

@@ -127,11 +127,11 @@ class HookTest(HomeCase):
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n  - prompt: '\\bcommit'\n---\n# Git\ngit body\n",
         "process/logs.md": "---\ntier: action\nwhen:\n  - tool: 'mcp__metrics*'\n    gate: true\n  - prompt: 'логи'\n---\nlogs body\n",
         "process/threads.md": "---\ntier: action\nwhen:\n  - paths: ['**/now.md']\n---\nthreads body\n",
-        "contexts/acme/context.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
-        "contexts/acme/tracker.md": "---\ntier: action\nwhen:\n  - command: 'tracker-cli'\n---\nacme tracker\n",
-        "contexts/acme/projects/shop-api/local.md": "---\ntier: session\n---\nshop-api local\n",
-        "contexts/acme/projects/web/local.md": "---\ntier: session\n---\nweb local\n",
-        "contexts/personal/context.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
+        "places/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
+        "places/acme/tracker.md": "---\ntier: action\nwhen:\n  - command: 'tracker-cli'\n---\nacme tracker\n",
+        "places/acme/projects/shop-api/local.md": "---\ntier: session\n---\nshop-api local\n",
+        "places/acme/projects/web/local.md": "---\ntier: session\n---\nweb local\n",
+        "places/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
     }
 
     def setUp(self):
@@ -167,7 +167,7 @@ class HookTest(HomeCase):
         text = ctx_of(run_hook({"hook_event_name": "SessionStart", "source": "startup",
                                 "session_id": "s2", "cwd": str(self.home)}))
         self.assertNotIn("loop body", text)       # skip_in: [desk]
-        self.assertIn("Personal hub", text)        # default context
+        self.assertIn("Personal hub", text)        # default place
 
     def test_action_once_per_session_and_reset_on_compact(self):
         out = self.pre("git commit -m x")
@@ -260,10 +260,10 @@ class HookTest(HomeCase):
         base = {"session_id": "s1", "cwd": str(self.api), "tool_name": "Bash",
                 "tool_input": {"command": cmd}, "tool_use_id": "t1"}
         self.assertEqual(run_hook({**base, "hook_event_name": "PreToolUse"}), {})
-        (self.home / "contexts/acme/now.md").write_text("# now\n", encoding="utf-8")
+        (self.home / "places/acme/now.md").write_text("# now\n", encoding="utf-8")
         out = run_hook({**base, "hook_event_name": "PostToolUse", "tool_response": {}})
         self.assertIn("threads body", ctx_of(out))
-        self.assertIn("contexts/acme/now.md", ctx_of(out))
+        self.assertIn("places/acme/now.md", ctx_of(out))
 
     def test_snapshot_roots_leave_out_an_untouched_home(self):
         git_checkout(self.home)

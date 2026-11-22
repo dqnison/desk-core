@@ -1,5 +1,4 @@
 ---
-tier: link
 guard:
   - deny: '(?:^|[;&|(]\s*)(?:sudo\s+)?rm\s+(?:-[a-zA-Z]*r[a-zA-Z]*f[a-zA-Z]*|-[a-zA-Z]*f[a-zA-Z]*r[a-zA-Z]*|-r\s+-f|-f\s+-r)\s+(?:/|~|\$HOME|\*)(?:/?\*?)(?:\s|$|;)'
     id: no-rm-rf-root

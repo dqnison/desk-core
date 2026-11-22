@@ -36,7 +36,7 @@ uvx --from git+https://github.com/dqnison/desk-core desk init ~/desk   # без 
    `desk init`, — в `~/.claude/CLAUDE.md`. Их читает сам Claude Code, хук тут ни при чём;
    как это устроено и как не забыть строку для нового правила —
    [rules.md](rules.md#как-ярус-import-попадает-к-модели).
-4. **Проверка** — `desk doctor`: Python, `DESK_HOME`, правила, контекст текущего каталога,
+4. **Проверка** — `desk doctor`: Python, `DESK_HOME`, правила, место текущего каталога,
    расширения и подключены ли хуки (плагин или `settings.json`).
 
 Хуки — одним способом: плагин и блок в `settings.json` вместе подают каждое правило дважды.

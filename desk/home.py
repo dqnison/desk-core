@@ -1,12 +1,12 @@
-"""DESK_HOME, contexts and rule files.
+"""DESK_HOME, places and rule files.
 
-DESK_HOME is the data root (rules, contexts, extensions); the engine ships no rules
+DESK_HOME is the data root (rules, places, extensions); the engine ships no rules
 of its own. Layout the engine relies on:
 
-    <home>/**/*.md                         a rule file is any .md with `tier:` in frontmatter
-    <home>/contexts/<name>/context.md      a context; `match:` says when it is active
-    <home>/contexts/<name>/projects/<repo>/  rules of one repository of that context
-    <home>/contexts/<name>/place-words.txt   names of that context (checks.place_words)
+    <home>/**/*.md                         a rule file is any .md with `tier:` (or `guard:`) in frontmatter
+    <home>/places/<name>/place.md      a place; `match:` says when it is active
+    <home>/places/<name>/projects/<repo>/  rules of one repository of that place
+    <home>/places/<name>/place-words.txt   names of that place (checks.place_words)
     <home>/ext/*.py                        extensions (desk.ext)
 
 Everything else is the user's business.
@@ -21,9 +21,9 @@ from pathlib import Path
 
 from . import frontmatter
 
-TIERS = ("import", "session", "action", "link")
+TIERS = ("import", "session", "action")
 SKIP_DIRS = {"work", "node_modules", "__pycache__", "ext"}
-# folders of a context that hold no rules of the place: threads, its skills and tools
+# folders of a place that hold no rules of the place: threads, its skills and tools
 NOT_RULES = {"threads", "skills", "tools"}
 QUIET_ENV = "DESK_HOOKS_OFF"
 
@@ -89,8 +89,8 @@ class Rule:
     path: Path
     rel: str
     fm: dict
-    context: str = None          # contexts/<context>/…
-    repo: str = None             # contexts/<context>/projects/<repo>/…
+    place: str = None          # places/<place>/…
+    repo: str = None             # places/<place>/projects/<repo>/…
     error: str = None            # frontmatter did not parse
 
     @property
@@ -113,8 +113,8 @@ class Rule:
 
     @property
     def layer(self):
-        """0 — repository, 1 — context, 2 — global: closer to the work goes first."""
-        return 0 if self.repo else 1 if self.context else 2
+        """0 — repository, 1 — place, 2 — global: closer to the work goes first."""
+        return 0 if self.repo else 1 if self.place else 2
 
     def text(self):
         try:
@@ -126,7 +126,7 @@ class Rule:
         return frontmatter.body(self.text())
 
 
-def _scope(rel_parts, root="contexts"):
+def _scope(rel_parts, root="places"):
     if len(rel_parts) >= 3 and rel_parts[0] == root:
         ctx = rel_parts[1]
         if len(rel_parts) >= 5 and rel_parts[2] == "projects":
@@ -151,7 +151,8 @@ def _head(path, limit=16384):
 
 
 def load_rules(home=None, include_untiered=False):
-    """Rule files of DESK_HOME. A file is a rule when its frontmatter has `tier`;
+    """Rule files of DESK_HOME. A file is a rule when its frontmatter has `tier`
+    (or `guard` alone: a file of guards that is never delivered);
     a file whose frontmatter does not parse is returned with `error` set so the
     linter can say so (hooks skip it)."""
     home = Path(home or desk_home())
@@ -170,26 +171,26 @@ def load_rules(home=None, include_untiered=False):
             fm = frontmatter.parse(head)
         except frontmatter.FrontmatterError as e:
             fm, error = {}, str(e)
-        if error and not re.search(r"^tier\s*:", head, re.M):
+        if error and not re.search(r"^(?:tier|guard)\s*:", head, re.M):
             continue    # not a rule (a skill manifest, say): its YAML is not ours to judge
-        if error or "tier" in fm or include_untiered:
+        if error or "tier" in fm or "guard" in fm or include_untiered:
             out.append(_rule(home, p, fm, error))
     return out
 
 
 def _rule(home, p, fm, error):
     rel = p.relative_to(home)
-    ctx, repo = _scope(rel.parts, contexts_dir(home))
-    return Rule(path=p, rel=rel.as_posix(), fm=fm, context=ctx, repo=repo, error=error)
+    ctx, repo = _scope(rel.parts, places_dir(home))
+    return Rule(path=p, rel=rel.as_posix(), fm=fm, place=ctx, repo=repo, error=error)
 
 
-# --------------------------------------------------------------- contexts
+# --------------------------------------------------------------- places
 @dataclass
-class Context:
+class Place:
     name: str
     path: Path
     fm: dict = field(default_factory=dict)
-    hub_name: str = "context.md"
+    hub_name: str = "place.md"
 
     @property
     def match(self):
@@ -205,7 +206,7 @@ class Context:
         return sorted(p.name for p in d.iterdir() if p.is_dir()) if d.is_dir() else []
 
     def words(self):
-        """Names of this context that must not leak into other layers."""
+        """Names of this place that must not leak into other layers."""
         f = self.path / "place-words.txt"
         try:
             raw = f.read_text(encoding="utf-8").splitlines()
@@ -214,15 +215,15 @@ class Context:
         return [w for w in (line.split("#", 1)[0].strip() for line in raw) if w]
 
 
-def load_contexts(home=None):
+def load_places(home=None):
     home = Path(home or desk_home())
-    root, name = home / contexts_dir(home), hub_file(home)
+    root, name = home / places_dir(home), hub_file(home)
     out = []
     for d in sorted(root.iterdir()) if root.is_dir() else []:
         hub = d / name
         if d.is_dir() and hub.exists():
             fm, _ = frontmatter.read(hub)
-            out.append(Context(d.name, d, fm, name))
+            out.append(Place(d.name, d, fm, name))
     return out
 
 
@@ -230,22 +231,22 @@ def _path_globs(m):
     return [str(Path(g).expanduser()) for g in frontmatter.as_list(m.get("path"))]
 
 
-def pick_context(contexts, session_dir, remotes):
-    """(context or None, basis). Order: session inside contexts/<name>/ of DESK_HOME →
+def pick_place(places, session_dir, remotes):
+    """(place or None, basis). Order: session inside places/<name>/ of DESK_HOME →
     `match.remote` (substring of `git remote -v`) or `match.path` (glob of the session
-    dir) → the context with `match.default: true` → none (global rules only)."""
+    dir) → the place with `match.default: true` → none (global rules only)."""
     here = Path(session_dir or ".").expanduser()
-    for c in contexts:
+    for c in places:
         if is_inside(here, c.path):
             return c, f"папка сессии {c.path.parent.name}/{c.name}/"
-    for c in contexts:
+    for c in places:
         m = c.match
         if remotes and any(r and str(r) in remotes for r in frontmatter.as_list(m.get("remote"))):
             return c, "git remote -v"
         if any(fnmatch.fnmatchcase(str(here), g) or fnmatch.fnmatchcase(str(here), g.rstrip("/") + "/*")
                for g in _path_globs(m)):
             return c, "путь сессии"
-    for c in contexts:
+    for c in places:
         if c.match.get("default") is True:
             return c, "место по умолчанию"
     return None, "ни одно место не подошло"
@@ -283,23 +284,23 @@ class Session:
     cwd: str
     session_dir: str
     remotes: str
-    context: Context
+    place: Place
     basis: str
     repo: str
     session_id: str = ""
-    contexts: list = field(default_factory=list)
+    places: list = field(default_factory=list)
 
     @property
     def in_home(self):
         return is_inside(self.session_dir, self.home)
 
     @property
-    def context_name(self):
-        return self.context.name if self.context else None
+    def place_name(self):
+        return self.place.name if self.place else None
 
     def known_repos(self):
-        """Repo names the call text is searched for: every context's projects/."""
-        return sorted({r for c in self.contexts for r in c.repos()})
+        """Repo names the call text is searched for: every place's projects/."""
+        return sorted({r for c in self.places for r in c.repos()})
 
 
 def session_from(data, home=None, project_dir=None):
@@ -307,39 +308,39 @@ def session_from(data, home=None, project_dir=None):
     home = Path(home or desk_home())
     sdir = session_dir(data, project_dir)
     remotes = remotes_of(str(sdir))
-    contexts = load_contexts(home)
-    ctx, basis = pick_context(contexts, sdir, remotes)
+    places = load_places(home)
+    ctx, basis = pick_place(places, sdir, remotes)
     return Session(home=home, cwd=data.get("cwd") or ".", session_dir=str(sdir),
-                   remotes=remotes, context=ctx, basis=basis, repo=repo_name(remotes),
-                   session_id=data.get("session_id") or "", contexts=contexts)
+                   remotes=remotes, place=ctx, basis=basis, repo=repo_name(remotes),
+                   session_id=data.get("session_id") or "", places=places)
 
 
 def in_scope(rule, session, repos=None):
-    """Rule belongs to this session: global, or of the active context. A repository
+    """Rule belongs to this session: global, or of the active place. A repository
     rule goes with its repository, not with the session: it applies whenever that
-    repo is among `repos` (default: the session's repository), whichever context is
+    repo is among `repos` (default: the session's repository), whichever place is
     active — paid code stays guarded when another session touches it. Only when two
-    contexts know a repo by the same name does the active context decide."""
-    if rule.context is None:
+    places know a repo by the same name does the active place decide."""
+    if rule.place is None:
         return True
-    active = session.context.name if session.context else None
+    active = session.place.name if session.place else None
     if rule.repo is None:
-        return rule.context == active
+        return rule.place == active
     if rule.repo not in (repos if repos is not None else {session.repo}):
         return False
-    if rule.context == active:
+    if rule.place == active:
         return True
-    owners = [c.name for c in session.contexts if rule.repo in c.repos()]
-    return owners == [rule.context]
+    owners = [c.name for c in session.places if rule.repo in c.repos()]
+    return owners == [rule.place]
 
 
 def skipped(rule, session):
-    """`skip_in:` — context names, plus `desk` for a session inside DESK_HOME
+    """`skip_in:` — place names, plus `desk` for a session inside DESK_HOME
     (there rules are edited, not applied)."""
     skip = set(frontmatter.as_list(rule.fm.get("skip_in")))
     if "desk" in skip and session.in_home:
         return True
-    return session.context_name in skip
+    return session.place_name in skip
 
 
 CONFIG_FILE = "desk.yml"
@@ -359,21 +360,21 @@ def _layout(home=None):
     return lay if isinstance(lay, dict) else {}
 
 
-def contexts_dir(home=None):
-    """The folder of contexts under DESK_HOME: `contexts`, or `layout: {contexts: <dir>}`."""
-    return str(_layout(home).get("contexts") or "contexts")
+def places_dir(home=None):
+    """The folder of places under DESK_HOME: `places`, or `layout: {places: <dir>}`."""
+    return str(_layout(home).get("places") or "places")
 
 
 def hub_file(home=None):
-    """The file that makes a folder a context: `context.md`, or `layout: {hub: <file>}`."""
-    return str(_layout(home).get("hub") or "context.md")
+    """The file that makes a folder a place: `place.md`, or `layout: {hub: <file>}`."""
+    return str(_layout(home).get("hub") or "place.md")
 
 
-def context_config(home, context):
-    """`contexts/<context>/desk.yml` — what a place adds (its named triggers)."""
-    if not context:
+def place_config(home, place):
+    """`places/<place>/desk.yml` — what a place adds (its named triggers)."""
+    if not place:
         return {}
-    return _load_config(Path(home or desk_home()) / contexts_dir(home) / str(context) / CONFIG_FILE)
+    return _load_config(Path(home or desk_home()) / places_dir(home) / str(place) / CONFIG_FILE)
 
 
 def _load_config(f):

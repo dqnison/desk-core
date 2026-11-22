@@ -86,14 +86,14 @@ def _rules(session):
 
 def deliverable(rules, session, repos):
     """In-scope rules whose `when:` may deliver them: tiers session and action
-    (import is always in context, link has no carrier)."""
+    (import is always in context)."""
     return [r for r in rules if r.tier in ("session", "action") and homelib.in_scope(r, session, repos)]
 
 
 def session_rules(rules, session):
-    """Session tier for this session: global, the active context, the session repo;
-    the context hub first."""
-    hub = session.context.hub if session.context else None
+    """Session tier for this session: global, the active place, the session repo;
+    the place hub first."""
+    hub = session.place.hub if session.place else None
     picked = [r for r in rules if r.tier == "session" and homelib.in_scope(r, session)
               and not homelib.skipped(r, session)]
     return sorted(picked, key=lambda r: (r.path != hub, r.layer, r.rel))
@@ -125,7 +125,7 @@ def session_start(data, slot, slots):
         return ""
     out = []
     if slot == 0 or slots == 1:
-        out.append(msg.context_line(session.context_name, session.basis, session.home))
+        out.append(msg.place_line(session.place_name, session.basis, session.home))
         out += guards.load_errors(session.home)
         scratch = dl.State.load(session.session_id)
         h = hdr.new(_rules(session), session) if hdr.enabled(session.home) else None
@@ -168,7 +168,7 @@ def prompt(data):
     session = homelib.session_from(data)
     call = wh.Call.from_hook(data)
     rules = deliverable(_rules(session), session, {session.repo})
-    fired = dl.order_action(wh.fired(rules, call, session.home, session.context_name))
+    fired = dl.order_action(wh.fired(rules, call, session.home, session.place_name))
     ext.load(session.home)
     with dl.session_lock(session.session_id):
         state = dl.State.load(session.session_id)
@@ -208,7 +208,7 @@ def pre_tool(data):
     all_rules = _rules(session)
     scoped = [r for r in all_rules if homelib.in_scope(r, session, repos)]
     fired = dl.order_action(wh.fired(deliverable(all_rules, session, repos), call, session.home,
-                                     session.context_name))
+                                     session.place_name))
     newcomers = newcomer_rules(all_rules, session, repos)
     with dl.session_lock(session.session_id):
         state = dl.State.load(session.session_id)
@@ -418,7 +418,7 @@ def report_changes(changed, call, session, all_rules, state):
             notes.append(msg.unconfirmed(d.reason))
             if d.rule:
                 fired.append(wh.Fired(d.rule, [(None, "запрет правила")]))
-        fired += wh.fired(deliverable(all_rules, session, repos), fake, session.home, session.context_name)
+        fired += wh.fired(deliverable(all_rules, session, repos), fake, session.home, session.place_name)
     if not notes and not fired:
         return ""
     notes = list(dict.fromkeys(notes))

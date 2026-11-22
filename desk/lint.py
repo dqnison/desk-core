@@ -1,14 +1,14 @@
 """Structural checks of DESK_HOME, no model.
 
-  frontmatter — parses; `tier` is one of import/session/action/link
+  frontmatter — parses; `tier` is one of import/session/action (a file of guards alone has none)
   when        — known keys, regexes compile, `prompt` stands alone, `gate` needs a
-                matcher; action without `when:` is never delivered; link with
+                matcher; action without `when:` is never delivered; a file without a carrier with
                 `when:` contradicts itself
   guard       — exactly one decision, known scope, regex compiles, `why` present
   budget      — an action or session rule fits one portion (deliver.BUDGET); an import rule
                 is at most IMPORT_MAX bytes (it costs every session)
-  contexts    — at most one `match.default`; `match` has known keys
-  hub         — a context's context.md names every file of the context (threads, skills and tools aside)
+  places    — at most one `match.default`; `match` has known keys
+  hub         — a place's place.md names every file of the place (threads, skills and tools aside)
   tier        — files matching `require_tier:` of desk.yml carry a `tier`
   interfaces  — with `interfaces:` in desk.yml: a repository file is named from it,
                 and one name arrives with one tier on every layer
@@ -51,13 +51,13 @@ def check_rule(rule, home, out, brought=frozenset()):
         out.add(home, rule.path, None, "frontmatter", rule.error)
         return
     text = rule.text()
-    if rule.tier not in homelib.TIERS:
+    if rule.tier not in homelib.TIERS and not (rule.tier is None and rule.fm.get("guard")):
         out.add(home, rule.path, _fm_line(text, "tier"), "frontmatter",
                 f"tier `{rule.tier}` — one of {', '.join(homelib.TIERS)}")
     raw_when = frontmatter.as_list(rule.fm.get("when"))
-    named = wh.named_triggers(home, rule.context)
-    if rule.context is None:     # a portable rule may name what only places define
-        for c in homelib.load_contexts(home):
+    named = wh.named_triggers(home, rule.place)
+    if rule.place is None:     # a portable rule may name what only places define
+        for c in homelib.load_places(home):
             named = {**wh.named_triggers(home, c.name), **named}
     for i, entry in enumerate(raw_when, 1):
         if isinstance(entry, str):
@@ -73,9 +73,9 @@ def check_rule(rule, home, out, brought=frozenset()):
     for rel in frontmatter.as_list(rule.fm.get("also")):
         if not (Path(home) / str(rel)).is_file():
             out.add(home, rule.path, _fm_line(text, "also"), "when", f"`also:` names a missing file {rel}")
-    if rule.tier in ("link", "import") and raw_when:
+    if rule.tier in (None, "import") and raw_when:
         out.add(home, rule.path, _fm_line(text, "when"), "when",
-                f"`when:` on a {rule.tier} rule: {rule.tier} has no hook carrier")
+                "`when:` on a rule without a hook carrier (import, or guards alone)")
     for i, g in enumerate(frontmatter.as_list(rule.fm.get("guard")), 1):
         for p in guards.lint_guard(g):
             out.add(home, rule.path, _fm_line(text, "guard"), "guard", f"entry {i}: {p}")
@@ -127,7 +127,7 @@ def lint_when(entry):
 
 def check_named(home, out):
     _check_config(home, Path(home) / homelib.CONFIG_FILE, out, root=True)
-    for c in homelib.load_contexts(home):
+    for c in homelib.load_places(home):
         _check_config(home, c.path / homelib.CONFIG_FILE, out, root=False)
 
 
@@ -166,23 +166,23 @@ def _check_config(home, f, out, root):
                 out.add(home, f, None, "when", f"{name} entry {i}: {p}")
 
 
-def check_contexts(home, out):
+def check_places(home, out):
     defaults = []
-    for c in homelib.load_contexts(home):
+    for c in homelib.load_places(home):
         m = c.fm.get("match")
         if m is None:
             continue
         if not isinstance(m, dict):
-            out.add(home, c.hub, None, "contexts", "`match` must be a mapping")
+            out.add(home, c.hub, None, "places", "`match` must be a mapping")
             continue
         unknown = [k for k in m if k not in MATCH_KEYS]
         if unknown:
-            out.add(home, c.hub, None, "contexts", f"unknown match keys: {', '.join(unknown)}")
+            out.add(home, c.hub, None, "places", f"unknown match keys: {', '.join(unknown)}")
         if m.get("default") is True:
             defaults.append(c.name)
     if len(defaults) > 1:
-        out.add(home, Path(home) / homelib.contexts_dir(home), None, "contexts",
-                f"more than one default context: {', '.join(defaults)}")
+        out.add(home, Path(home) / homelib.places_dir(home), None, "places",
+                f"more than one default place: {', '.join(defaults)}")
 
 
 def slug(heading, collapse=True):
@@ -275,9 +275,9 @@ def check_imports(home, rules, out):
 
 
 def check_hubs(home, out):
-    """The hub of a context is the only map of its files: each .md under the context
-    (threads, skills and tools aside) is linked from context.md."""
-    for ctx in homelib.load_contexts(home):
+    """The hub of a place is the only map of its files: each .md under the place
+    (threads, skills and tools aside) is linked from place.md."""
+    for ctx in homelib.load_places(home):
         text = ctx.hub.read_text(encoding="utf-8", errors="replace")
         named = {(ctx.path / t.partition("#")[0]).resolve()
                  for _, line in frontmatter.prose_lines(text) for t in frontmatter.links(line)
@@ -296,14 +296,14 @@ def check_tiers(home, untiered, out):
 
 
 def check_interfaces(home, untiered, out):
-    """`interfaces:` of desk.yml — the vocabulary of file names under contexts/: on the
+    """`interfaces:` of desk.yml — the vocabulary of file names under places/: on the
     repository layer (`projects/<repo>/`) a name comes from it, and a name means one
     thing on every layer, so it arrives with one tier."""
     names = homelib.config(home).get("interfaces")
     if not names:
         return
     names = set(names) if isinstance(names, dict) else {str(n) for n in frontmatter.as_list(names)}
-    by_name, cdir = {}, homelib.contexts_dir(home)
+    by_name, cdir = {}, homelib.places_dir(home)
     for r in untiered:
         parts = Path(r.rel).parts
         if homelib.NOT_RULES & set(parts):
@@ -328,7 +328,7 @@ def run(home=None):
     for r in rules:
         check_rule(r, home, out, brought)
     check_named(home, out)
-    check_contexts(home, out)
+    check_places(home, out)
     check_hubs(home, out)
     untiered = homelib.load_rules(home, include_untiered=True)
     check_tiers(home, untiered, out)

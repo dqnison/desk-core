@@ -6,7 +6,7 @@ READ_HINT = ("Если текст ниже усечён харнессом (pers
              "инструментом чтения")
 
 
-def context_line(ctx, basis, home):
+def place_line(ctx, basis, home):
     if ctx is None:
         return f"{MARK} Активное место не выбрано ({basis}): действуют только общие правила {home}."
     return f"{MARK} Активное место: {ctx} (выбран: {basis})."

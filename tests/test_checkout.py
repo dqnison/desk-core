@@ -26,8 +26,8 @@ def repo(tmp):
 
 
 class BranchesTest(HomeCase):
-    files = {"contexts/acme/context.md": "---\nmatch: {default: true}\n---\n",
-             "contexts/acme/desk.yml": "branches:\n  integration: develop\n  production: master\n"
+    files = {"places/acme/place.md": "---\nmatch: {default: true}\n---\n",
+             "places/acme/desk.yml": "branches:\n  integration: develop\n  production: master\n"
                                        "  repos:\n    scrape: {integration: main, production: main}\n"
                                        "    half: {integration: dev}\n"}
 
@@ -168,11 +168,11 @@ class BusyTest(unittest.TestCase):
 
     def test_branch_in_work_by_resolver(self):
         st = SimpleNamespace(head="feature/t-2/x", integration="develop")
-        resolver = ext.in_work(lambda names, context: names[0].startswith("feature/t-2"))
+        resolver = ext.in_work(lambda names, place: names[0].startswith("feature/t-2"))
         try:
             with tempfile.TemporaryDirectory() as tmp:
                 kw = dict(sessions_dir=Path(tmp), transcripts_dir=Path(tmp))
-                self.assertEqual(checkout.busy(tmp, SimpleNamespace(session_id="own", context=None), st, **kw),
+                self.assertEqual(checkout.busy(tmp, SimpleNamespace(session_id="own", place=None), st, **kw),
                                  ["ветка feature/t-2/x — задача в работе"])
         finally:
             ext.IN_WORK.remove(resolver)

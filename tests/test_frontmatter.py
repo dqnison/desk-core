@@ -5,7 +5,7 @@ from desk import frontmatter as fm
 
 class FrontmatterTest(unittest.TestCase):
     def test_prose_lines_and_links(self):
-        text = "---\ntier: link\n---\nsee [a](x.md#h) `[b](y.md)`\n```\n[c](z.md)\n```\nend"
+        text = "---\ntier: session\n---\nsee [a](x.md#h) `[b](y.md)`\n```\n[c](z.md)\n```\nend"
         self.assertEqual([n for n, _ in fm.prose_lines(text)], [1, 2, 3, 4, 8])
         self.assertEqual([n for n, _ in fm.prose_lines(text, skip_frontmatter=True)], [4, 8])
         self.assertEqual(fm.links("see [a](x.md#h) `[b](y.md)` ![i](p.png)"), ["x.md#h"])
@@ -78,7 +78,7 @@ guard:
         self.assertEqual(got, {"desc": "one two", "keep": "a\nb", "next": 1})
 
     def test_body(self):
-        self.assertEqual(fm.body("---\ntier: link\n---\n\n# T\ntext\n"), "# T\ntext")
+        self.assertEqual(fm.body("---\ntier: session\n---\n\n# T\ntext\n"), "# T\ntext")
 
 
 if __name__ == "__main__":

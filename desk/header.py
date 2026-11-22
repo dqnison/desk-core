@@ -69,7 +69,7 @@ def weights(rules, session):
 
 def new(rules, session):
     """The core part: title and the «подача» row."""
-    title = (session.context_name or "—") + (f" → {session.repo}" if session.repo else "")
+    title = (session.place_name or "—") + (f" → {session.repo}" if session.repo else "")
     h = Header(title)
     here, n, waiting = weights(rules, session)
     behind = (f"за {n} {plural(n, 'триггером', 'триггерами', 'триггерами')} ещё {_kb(waiting)}"

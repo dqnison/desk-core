@@ -14,7 +14,7 @@ a thread, nor a fact about a project, nor a rule.
 
 **Open** one in the same session it came up, without being asked: a file
 `threads/<slug>.md` (about the desk itself at the root, about a place under
-`contexts/<place>/`) with `status: open` in its frontmatter and a `## Next` section —
+`places/<place>/`) with `status: open` in its frontmatter and a `## Next` section —
 the next step; and a line in the `now.md` next to that `threads/` folder: a title,
 one line of state and a link. `now.md` stays under 4 KB: details go to the thread file.
 

@@ -49,7 +49,6 @@ class SafetyPackTest(HomeCase):
 
 class InputScopeTest(HomeCase):
     files = {"process/mr.md": """---
-tier: link
 guard:
   - deny: 'Generated with'
     in: input
@@ -72,8 +71,8 @@ guard:
 class GuardDataTest(HomeCase):
     files = {
         "process/git.md": GIT_RULE,
-        "contexts/acme/context.md": "---\nmatch: {remote: git.acme.example.com}\n---\n",
-        "contexts/acme/projects/shop-api/sensitive.md": """---
+        "places/acme/place.md": "---\nmatch: {remote: git.acme.example.com}\n---\n",
+        "places/acme/projects/shop-api/sensitive.md": """---
 tier: action
 when:
   - paths: ['billing/']
@@ -145,7 +144,7 @@ sensitive body
 
     def test_paths_ask_only_in_its_repo(self):
         edit = wh.Call(tool="Edit", input={"file_path": str(self.api / "billing/pay.py")})
-        self.assertEqual(self.kinds(edit), [("ask", "contexts/acme/projects/shop-api/sensitive.md#1")])
+        self.assertEqual(self.kinds(edit), [("ask", "places/acme/projects/shop-api/sensitive.md#1")])
         self.assertEqual(self.kinds(wh.Call(tool="Edit", input={"file_path": str(self.api / "web/x.py")})), [])
 
     def test_no_deny_switch(self):
@@ -224,9 +223,9 @@ def no_force(call, session):
 
 class PlaceWordsTest(HomeCase):
     files = {
-        "contexts/acme/context.md": "---\nmatch: {remote: example.com}\n---\n",
-        "contexts/acme/place-words.txt": "acme-internal  # company codename\nRoadrunner\n",
-        "process/rule.md": "---\ntier: link\n---\n# Rule\n",
+        "places/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
+        "places/acme/place-words.txt": "acme-internal  # company codename\nRoadrunner\n",
+        "process/rule.md": "---\ntier: session\n---\n# Rule\n",
     }
 
     def test_live_ask_on_portable_layer_only(self):
@@ -235,7 +234,7 @@ class PlaceWordsTest(HomeCase):
         got = guards.evaluate([], w("process/rule.md", "deploy to roadrunner"), s)
         self.assertEqual([(d.kind, d.id) for d in got], [("ask", "place-words")])
         self.assertIn("Roadrunner", got[0].reason)
-        self.assertEqual(guards.evaluate([], w("contexts/acme/x.md", "roadrunner"), s), [])
+        self.assertEqual(guards.evaluate([], w("places/acme/x.md", "roadrunner"), s), [])
         self.assertEqual(guards.evaluate([], w("process/rule.md", "`roadrunner` [x](roadrunner.md)"), s), [])
         self.assertEqual(guards.evaluate([], w("process/rule.md", "roadrunner <!-- lint:place-ok -->"), s), [])
 

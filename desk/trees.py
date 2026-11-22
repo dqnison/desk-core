@@ -336,9 +336,9 @@ def stacks_state(*, checkouts_and_trees):
                         live_dirs={Path(r).name for r in checkouts_and_trees})
 
 
-def place_of(home, path, contexts=None):
+def place_of(home, path, places=None):
     """The place of a checkout — by its own remote, not by the session's."""
-    ctx, _ = homelib.pick_context(contexts if contexts is not None else homelib.load_contexts(home),
+    ctx, _ = homelib.pick_place(places if places is not None else homelib.load_places(home),
                                   path, homelib.remotes_of(str(path)))
     return ctx
 
@@ -348,10 +348,10 @@ def inventory(home, checkouts, integration="", production="", procs=None):
     by each checkout's own place; `integration`/`production` — the fallback when the
     place declares none. Fresh work of a task is spread over all its trees."""
     procs = cwd_processes() if procs is None else procs
-    contexts = homelib.load_contexts(home)
+    places = homelib.load_places(home)
     out = {}
     for c in checkouts:
-        ctx = place_of(home, c, contexts)
+        ctx = place_of(home, c, places)
         own = branches(home, ctx.name if ctx else None, homelib.repo_name(homelib.remotes_of(str(c))))
         pair = (own[0] or integration, own[1] or production)
         in_work = (lambda *names, ctx=ctx: ext.in_work_of(names, ctx))
@@ -413,7 +413,7 @@ def on_start(ev):
     here, checkouts = checkouts_of(s)
     if not checkouts:
         return None
-    integration, production = branches(s.home, s.context_name, s.repo)
+    integration, production = branches(s.home, s.place_name, s.repo)
     out = sweep_lines(s.home, here, checkouts, integration, production)
     bare = [x.removeprefix(f"[desk] {SWEEP_MARK}: ") for x in out]
     drop = [x.split(" — ", 1)[0] for x in bare if x.startswith(("Сносимо в", "Стеки без", "Наборы volume"))]
@@ -433,7 +433,7 @@ def foreign_checkouts(call, session, checkouts=None):
     if not known:
         return {}
     areas = [a for c in known for a in (c, c.parent / f"{c.name}-worktrees")]
-    contexts = homelib.load_contexts(session.home)
+    places = homelib.load_places(session.home)
     out = {}
     for p in [*call.dirs, *call.named_paths]:
         if not any(Path(p).is_relative_to(a) for a in areas):
@@ -441,8 +441,8 @@ def foreign_checkouts(call, session, checkouts=None):
         repo, root = homelib.repo_of_path(p)
         if not repo or repo == session.repo or repo in out or homelib.is_inside(root, session.home):
             continue
-        ctx = place_of(session.home, root, contexts)
-        if (ctx.name if ctx else None) == session.context_name:
+        ctx = place_of(session.home, root, places)
+        if (ctx.name if ctx else None) == session.place_name:
             out[repo] = root
     return out
 

@@ -12,9 +12,9 @@ class HomeTest(HomeCase):
         "process/broken.md": "---\ntier: [unterminated\n---\n",
         "skills/x/SKILL.md": "---\nname: x\ndescription: &anchor not ours\n---\n",
         "work/DEMO-123/notes.md": "---\ntier: action\n---\nscratch is not walked\n",
-        "contexts/acme/context.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme\n",
-        "contexts/acme/projects/shop-api/sensitive.md": "---\ntier: action\nwhen:\n  - paths: ['billing/**']\n---\n",
-        "contexts/personal/context.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal\n",
+        "places/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme\n",
+        "places/acme/projects/shop-api/sensitive.md": "---\ntier: action\nwhen:\n  - paths: ['billing/**']\n---\n",
+        "places/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal\n",
     }
 
     def test_rules_are_files_with_tier(self):
@@ -24,44 +24,44 @@ class HomeTest(HomeCase):
         self.assertIsNotNone(rules["process/broken.md"].error)
         self.assertNotIn("skills/x/SKILL.md", rules)      # unparsable but not a rule: ignored
         self.assertEqual(rules["process/git.md"].when, [{"git": "write"}])
-        s = rules["contexts/acme/projects/shop-api/sensitive.md"]
-        self.assertEqual((s.context, s.repo, s.layer), ("acme", "shop-api", 0))
-        self.assertEqual((rules["contexts/acme/context.md"].layer, rules["desk.md"].layer), (1, 2))
+        s = rules["places/acme/projects/shop-api/sensitive.md"]
+        self.assertEqual((s.place, s.repo, s.layer), ("acme", "shop-api", 0))
+        self.assertEqual((rules["places/acme/place.md"].layer, rules["desk.md"].layer), (1, 2))
 
     def test_context_by_remote_default_and_folder(self):
-        ctxs = home.load_contexts(self.home)
+        ctxs = home.load_places(self.home)
         remotes = "origin\tgit@git.acme.example.com:team/shop-api.git (fetch)\n"
-        self.assertEqual(home.pick_context(ctxs, "/src/shop-api", remotes)[0].name, "acme")
-        self.assertEqual(home.pick_context(ctxs, "/src/pet", "")[0].name, "personal")
-        # a session inside contexts/<name>/ of DESK_HOME is that context, whatever the remote
-        self.assertEqual(home.pick_context(ctxs, self.home / "contexts/acme/projects", "")[0].name, "acme")
+        self.assertEqual(home.pick_place(ctxs, "/src/shop-api", remotes)[0].name, "acme")
+        self.assertEqual(home.pick_place(ctxs, "/src/pet", "")[0].name, "personal")
+        # a session inside places/<name>/ of DESK_HOME is that place, whatever the remote
+        self.assertEqual(home.pick_place(ctxs, self.home / "places/acme/projects", "")[0].name, "acme")
 
     def test_no_default_context(self):
-        self.write({"contexts/personal/context.md": "---\ntier: session\n---\n"})
-        ctx, basis = home.pick_context(home.load_contexts(self.home), "/src/pet", "")
+        self.write({"places/personal/place.md": "---\ntier: session\n---\n"})
+        ctx, basis = home.pick_place(home.load_places(self.home), "/src/pet", "")
         self.assertIsNone(ctx)
 
     def test_path_match(self):
-        self.write({"contexts/lab/context.md": "---\nmatch:\n  path: ['/src/lab/*']\n---\n"})
-        ctx, basis = home.pick_context(home.load_contexts(self.home), "/src/lab/x/deep", "")
+        self.write({"places/lab/place.md": "---\nmatch:\n  path: ['/src/lab/*']\n---\n"})
+        ctx, basis = home.pick_place(home.load_places(self.home), "/src/lab/x/deep", "")
         self.assertEqual((ctx.name, basis), ("lab", "путь сессии"))
 
     def test_session_from_hook_input(self):
         repo = git_checkout(self.tmp / "src" / "shop-api", "git@git.acme.example.com:team/shop-api.git")
         s = home.session_from({"cwd": str(repo), "session_id": "s1"}, self.home)
-        self.assertEqual((s.context.name, s.repo, s.in_home), ("acme", "shop-api", False))
+        self.assertEqual((s.place.name, s.repo, s.in_home), ("acme", "shop-api", False))
         self.assertEqual(s.known_repos(), ["shop-api"])
         rules = {r.rel: r for r in home.load_rules(self.home)}
-        self.assertTrue(home.in_scope(rules["contexts/acme/projects/shop-api/sensitive.md"], s))
-        self.assertFalse(home.in_scope(rules["contexts/personal/context.md"], s))
-        # the repo rule follows the repo into a session of another context
+        self.assertTrue(home.in_scope(rules["places/acme/projects/shop-api/sensitive.md"], s))
+        self.assertFalse(home.in_scope(rules["places/personal/place.md"], s))
+        # the repo rule follows the repo into a session of another place
         other = home.session_from({"cwd": "/", "session_id": "s2"}, self.home)
-        self.assertEqual(other.context.name, "personal")
-        rule = rules["contexts/acme/projects/shop-api/sensitive.md"]
+        self.assertEqual(other.place.name, "personal")
+        rule = rules["places/acme/projects/shop-api/sensitive.md"]
         self.assertTrue(home.in_scope(rule, other, {"shop-api"}))
         self.assertFalse(home.in_scope(rule, other))
-        # a name two contexts share: only the active one decides
-        self.write({"contexts/personal/projects/shop-api/x.md": "---\ntier: link\n---\n"})
+        # a name two places share: only the active one decides
+        self.write({"places/personal/projects/shop-api/x.md": "---\ntier: session\n---\n"})
         other = home.session_from({"cwd": "/", "session_id": "s3"}, self.home)
         self.assertFalse(home.in_scope(rule, other, {"shop-api"}))
 
@@ -77,8 +77,8 @@ class HomeTest(HomeCase):
         s = home.session_from({"cwd": str(self.home)}, self.home)
         self.assertTrue(home.skipped(rule, s))            # session inside DESK_HOME
         s = home.session_from({"cwd": "/"}, self.home)
-        self.assertTrue(home.skipped(rule, s))            # default context is personal
-        s.context = None
+        self.assertTrue(home.skipped(rule, s))            # default place is personal
+        s.place = None
         self.assertFalse(home.skipped(rule, s))
 
     def test_repo_name_from_remote(self):
@@ -88,21 +88,21 @@ class HomeTest(HomeCase):
 
 
 class LayoutTest(HomeCase):
-    """`layout:` of desk.yml renames the folder of contexts and their hub file."""
+    """`layout:` of desk.yml renames the folder of places and their hub file."""
     files = {
-        "desk.yml": "layout: {contexts: places, hub: place.md}\n",
+        "desk.yml": "layout: {places: jobs, hub: job.md}\n",
         "desk.md": "---\ntier: import\n---\n# Desk\n",
-        "places/acme/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Acme\n",
-        "places/acme/desk.yml": "triggers:\n  mr:\n    - command: 'glab'\n",
-        "places/acme/projects/shop-api/local.md": "---\ntier: session\n---\n",
-        "contexts/old/context.md": "---\ntier: session\n---\n# not a context any more\n",
+        "jobs/acme/job.md": "---\ntier: session\nmatch: {default: true}\n---\n# Acme\n",
+        "jobs/acme/desk.yml": "triggers:\n  mr:\n    - command: 'glab'\n",
+        "jobs/acme/projects/shop-api/local.md": "---\ntier: session\n---\n",
+        "places/old/place.md": "---\ntier: session\n---\n# not a place any more\n",
     }
 
-    def test_contexts_live_under_the_configured_folder(self):
-        ctxs = home.load_contexts(self.home)
-        self.assertEqual([(c.name, c.hub.name) for c in ctxs], [("acme", "place.md")])
+    def test_places_live_under_the_configured_folder(self):
+        ctxs = home.load_places(self.home)
+        self.assertEqual([(c.name, c.hub.name) for c in ctxs], [("acme", "job.md")])
         rules = {r.rel: r for r in home.load_rules(self.home)}
-        r = rules["places/acme/projects/shop-api/local.md"]
-        self.assertEqual((r.context, r.repo), ("acme", "shop-api"))
-        self.assertIsNone(rules["contexts/old/context.md"].context)
-        self.assertIn("mr", home.context_config(self.home, "acme").get("triggers", {}))
+        r = rules["jobs/acme/projects/shop-api/local.md"]
+        self.assertEqual((r.place, r.repo), ("acme", "shop-api"))
+        self.assertIsNone(rules["places/old/place.md"].place)
+        self.assertIn("mr", home.place_config(self.home, "acme").get("triggers", {}))

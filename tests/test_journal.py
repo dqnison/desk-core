@@ -62,7 +62,7 @@ class WriteTest(HomeCase):
 
     def test_start_shows_tail_and_meta_signal(self):
         self.end("cafe0001")                        # a session inside DESK_HOME: 1 of 1 > 25 %
-        h = hdr.new([], SimpleNamespace(home=self.home, context=None, context_name=None, repo=None))
+        h = hdr.new([], SimpleNamespace(home=self.home, place=None, place_name=None, repo=None))
         text = journal.on_start(SimpleNamespace(session=SimpleNamespace(home=self.home), header=h))
         self.assertIn("Хвост журнала сессий (journal/)", text)
         self.assertIn("cafe0001", text)

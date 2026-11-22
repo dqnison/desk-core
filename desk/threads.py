@@ -2,7 +2,7 @@
 inquiry (template process/threads.md).
 
 A thread is `threads/<slug>.md` at DESK_HOME (about the desk itself) or under
-`contexts/<ctx>/threads/`. While open it is linked from the `now.md` next to its
+`places/<ctx>/threads/`. While open it is linked from the `now.md` next to its
 `threads/` folder and has a `## Next` section (the next step); closed, it leaves
 `now.md`, gets `closed: <date>` and a line «**Closed <date>.** <decision>».
 Frontmatter: `status: open|closed`. Each `now.md` is a `session` rule: it loads at
@@ -43,14 +43,14 @@ def root(home):
 
 
 def now_files(home):
-    """Thread indexes: the root now.md (threads about the desk), then each context's."""
+    """Thread indexes: the root now.md (threads about the desk), then each place's."""
     home = Path(home)
-    return [p for p in [root(home) / "now.md", *sorted(home.glob(homelib.contexts_dir(home) + "/*/now.md"))] if p.exists()]
+    return [p for p in [root(home) / "now.md", *sorted(home.glob(homelib.places_dir(home) + "/*/now.md"))] if p.exists()]
 
 
 def thread_files(home):
     home = Path(home)
-    return sorted((root(home) / "threads").glob("*.md")) + sorted(home.glob(homelib.contexts_dir(home) + "/*/threads/*.md"))
+    return sorted((root(home) / "threads").glob("*.md")) + sorted(home.glob(homelib.places_dir(home) + "/*/threads/*.md"))
 
 
 def open_threads(home):

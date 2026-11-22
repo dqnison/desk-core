@@ -163,15 +163,15 @@ class LintTest(HomeCase):
                    " [dash](process/a.md#время-в-api-utc)\n",
         "process/a.md": "---\ntier: action\nwhen:\n  - comand: x\n---\n## Раздел один\n### Время в API — UTC\n",
         "process/b.md": "---\ntier: action\n---\n",
-        "process/c.md": "---\ntier: link\nwhen:\n  - tool: Bash\n---\n",
+        "process/c.md": "---\nguard:\n  - deny: x\n    why: y\nwhen:\n  - tool: Bash\n---\n",
         "process/d.md": "---\ntier: action\nwhen:\n  - command: '('\nguard:\n  - deny: x\n---\n",
         "process/e.md": "---\ntier: sometimes\n---\n",
         "process/f.md": "---\ntier: [x\n---\n",
         "process/big.md": "---\ntier: action\nwhen:\n  - tool: Bash\n---\n" + "x" * 13000,
-        "contexts/a/context.md": "---\nmatch: {default: true, host: x}\n---\n",
-        "contexts/b/context.md": "---\nmatch: {default: true}\n---\n",
-        "contexts/b/place-words.txt": "Roadrunner\n",
-        "process/leak.md": "---\ntier: link\n---\nship it to roadrunner\n",
+        "places/a/place.md": "---\nmatch: {default: true, host: x}\n---\n",
+        "places/b/place.md": "---\nmatch: {default: true}\n---\n",
+        "places/b/place-words.txt": "Roadrunner\n",
+        "process/leak.md": "---\ntier: session\n---\nship it to roadrunner\n",
     }
 
     def test_problems(self):
@@ -180,14 +180,14 @@ class LintTest(HomeCase):
             ("desk.md", "links"),                 # nope.md and the missing anchor
             ("process/a.md", "when"),             # unknown key
             ("process/b.md", "when"),             # action without when
-            ("process/c.md", "when"),             # link with when
+            ("process/c.md", "when"),             # guards alone with when
             ("process/d.md", "when"),             # bad regex
             ("process/d.md", "guard"),            # no why
             ("process/e.md", "frontmatter"),
             ("process/f.md", "frontmatter"),
             ("process/big.md", "budget"),
-            ("contexts/a/context.md", "contexts"),
-            ("contexts", "contexts"),             # two defaults
+            ("places/a/place.md", "places"),
+            ("places", "places"),             # two defaults
             ("process/leak.md", "place-words"),
         }
         self.assertEqual(got, expected)
@@ -207,25 +207,25 @@ class LintTest(HomeCase):
 
 class StructureLintTest(HomeCase):
     files = {
-        "desk.yml": "require_tier: ['process/*.md']\ninterfaces:\n  local: run it locally\n  context: hub\n",
+        "desk.yml": "require_tier: ['process/*.md']\ninterfaces:\n  local: run it locally\n  place: hub\n",
         "process/a.md": "# no tier\n",
-        "process/local.md": "---\ntier: link\n---\n# l\n",
-        "contexts/acme/context.md": "---\nmatch: {default: true}\n---\n[l](projects/shop/local.md) [x](projects/shop/notes.md)\n",
-        "contexts/acme/projects/shop/local.md": "---\ntier: session\n---\n# l\n",
-        "contexts/acme/projects/shop/notes.md": "# n\n",
-        "contexts/acme/stray.md": "# s\n",
-        "contexts/acme/threads/t.md": "---\nstatus: closed\nclosed: 2026-11-01\n---\n**Закрыта 2026-11-01.**\n",
+        "process/local.md": "---\ntier: action\n---\n# l\n",
+        "places/acme/place.md": "---\nmatch: {default: true}\n---\n[l](projects/shop/local.md) [x](projects/shop/notes.md)\n",
+        "places/acme/projects/shop/local.md": "---\ntier: session\n---\n# l\n",
+        "places/acme/projects/shop/notes.md": "# n\n",
+        "places/acme/stray.md": "# s\n",
+        "places/acme/threads/t.md": "---\nstatus: closed\nclosed: 2026-11-01\n---\n**Закрыта 2026-11-01.**\n",
     }
 
     def test_hub_tier_interfaces(self):
         got = {(rel, check, msg.split(":")[0]) for rel, _, check, msg in lint.run(self.home)
                if check in ("hub", "tier", "interfaces")}
         self.assertEqual(got, {
-            ("contexts/acme/context.md", "hub", "файл места не назван в хабе"),     # stray.md
+            ("places/acme/place.md", "hub", "файл места не назван в хабе"),     # stray.md
             ("process/a.md", "tier", "нет tier"),
-            ("contexts/acme/projects/shop/notes.md", "interfaces", "имя 'notes' не из словаря интерфейсов desk.yml"),
-            ("contexts/acme/projects/shop/local.md", "interfaces",
-             "интерфейс 'local' приезжает разными ярусами — contexts/acme/projects/shop/local.md"),
+            ("places/acme/projects/shop/notes.md", "interfaces", "имя 'notes' не из словаря интерфейсов desk.yml"),
+            ("places/acme/projects/shop/local.md", "interfaces",
+             "интерфейс 'local' приезжает разными ярусами — places/acme/projects/shop/local.md"),
         })
 
 
@@ -246,8 +246,8 @@ class ThreadsLintTest(HomeCase):
         "threads/ok.md": "---\nstatus: open\n---\n# Ok\n\n## Дальше\nx\n",
         "threads/lost.md": "---\nstatus: open\n---\n# Lost\n",
         "threads/done.md": "---\nstatus: closed\nclosed: 2026-11-01\n---\n# Done\n\n**Закрыта 2026-11-01.** x\n",
-        "contexts/acme/now.md": "# Нити места\n\n## Big\n" + "x" * 5000 + "\n→ [a.md](threads/a.md)\n",
-        "contexts/acme/threads/a.md": "---\nstatus: open\n---\n# A\n\n## Дальше\ny\n",
+        "places/acme/now.md": "# Нити места\n\n## Big\n" + "x" * 5000 + "\n→ [a.md](threads/a.md)\n",
+        "places/acme/threads/a.md": "---\nstatus: open\n---\n# A\n\n## Дальше\ny\n",
     }
 
     def test_threads_and_freshness(self):
@@ -257,7 +257,7 @@ class ThreadsLintTest(HomeCase):
             ("threads/lost.md", "threads", "открытая"),       # not in now.md, no «Дальше»
             ("threads/lost.md", "threads", "у"),
             ("now.md", "threads", "закрытая"),               # a closed thread still listed
-            ("contexts/acme/now.md", "freshness", "contexts/acme/now.md"),   # over 4 KB
+            ("places/acme/now.md", "freshness", "places/acme/now.md"),   # over 4 KB
         })
         from desk import threads
         self.assertEqual([p.name for p in threads.open_threads(self.home)], ["lost.md", "ok.md", "a.md"])
@@ -314,8 +314,8 @@ class MeasureTest(HomeCase):
     files = {
         "process/git.md": (ROOT / "desk/template/process/git.md").read_text(),
         "process/threads.md": (ROOT / "desk/template/process/threads.md").read_text(),
-        "contexts/acme/context.md": "---\nmatch: {default: true}\n---\n",
-        "contexts/acme/place-words.txt": "Roadrunner\n",
+        "places/acme/place.md": "---\nmatch: {default: true}\n---\n",
+        "places/acme/place-words.txt": "Roadrunner\n",
     }
 
     def transcript(self, name, lines):
@@ -373,8 +373,8 @@ class TriggerReachTest(MeasureTest):
     files = {**MeasureTest.files,
              "desk.yml": "triggers:\n  commit:\n    - git: write\n  deploy:\n    - command: '\\bkubectl\\b'\n",
              "process/c.md": "---\ntier: action\nwhen: [commit]\n---\nc body\n",
-             "contexts/other/context.md": "---\nmatch: {remote: other.example.com}\n---\n",
-             "contexts/other/o.md": "---\ntier: action\nwhen: [commit]\n---\no body\n"}
+             "places/other/place.md": "---\nmatch: {remote: other.example.com}\n---\n",
+             "places/other/o.md": "---\ntier: action\nwhen: [commit]\n---\no body\n"}
     test_iter_session = test_reach = test_compliance = None    # MeasureTest's own, run there
 
     def test_trigger_reach(self):
@@ -385,7 +385,7 @@ class TriggerReachTest(MeasureTest):
         ])
         self.transcript("s4", [     # a rule of another place reached the model: not this session's
             self.tool("t1", "Bash", {"command": "git commit -m 'fix(no-ref): y'"}),
-            self.hook("[desk] Сработало: …\n--- contexts/other/o.md ---\no body"),
+            self.hook("[desk] Сработало: …\n--- places/other/o.md ---\no body"),
         ])
         got = measure.trigger_reach(home.load_rules(self.home), self.records(), self.home)
         self.assertEqual(got, {"commit": (3, 1)})     # s1 without c.md, s3 delivered it, s4 out of scope
