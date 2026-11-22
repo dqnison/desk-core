@@ -35,15 +35,22 @@ def words(home):
     return {k: str(t.get(k) or v) for k, v in WORDS.items()}
 
 
+def root(home):
+    """Where the desk's own threads live: DESK_HOME, or `threads: {root: <dir>}` under it."""
+    t = homelib.config(home).get("threads")
+    sub = t.get("root") if isinstance(t, dict) else None
+    return Path(home) / str(sub) if sub else Path(home)
+
+
 def now_files(home):
     """Thread indexes: the root now.md (threads about the desk), then each context's."""
     home = Path(home)
-    return [p for p in [home / "now.md", *sorted(home.glob("contexts/*/now.md"))] if p.exists()]
+    return [p for p in [root(home) / "now.md", *sorted(home.glob("contexts/*/now.md"))] if p.exists()]
 
 
 def thread_files(home):
     home = Path(home)
-    return sorted(home.glob("threads/*.md")) + sorted(home.glob("contexts/*/threads/*.md"))
+    return sorted((root(home) / "threads").glob("*.md")) + sorted(home.glob("contexts/*/threads/*.md"))
 
 
 def open_threads(home):
