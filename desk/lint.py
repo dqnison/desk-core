@@ -8,7 +8,7 @@
   budget      — an action or session rule fits one portion (deliver.BUDGET); an import rule
                 is at most IMPORT_MAX bytes (it costs every session)
   contexts    — at most one `match.default`; `match` has known keys
-  hub         — a context's context.md names every file of the context (threads aside)
+  hub         — a context's context.md names every file of the context (threads, skills and tools aside)
   tier        — files matching `require_tier:` of desk.yml carry a `tier`
   interfaces  — with `interfaces:` in desk.yml: a repository file is named from it,
                 and one name arrives with one tier on every layer
@@ -276,14 +276,14 @@ def check_imports(home, rules, out):
 
 def check_hubs(home, out):
     """The hub of a context is the only map of its files: each .md under the context
-    (threads aside) is linked from context.md."""
+    (threads, skills and tools aside) is linked from context.md."""
     for ctx in homelib.load_contexts(home):
         text = ctx.hub.read_text(encoding="utf-8", errors="replace")
         named = {(ctx.path / t.partition("#")[0]).resolve()
                  for _, line in frontmatter.prose_lines(text) for t in frontmatter.links(line)
                  if t.partition("#")[0] and not re.match(r"^[a-z][a-z0-9+.-]*:", t)}
         for p in homelib.iter_markdown(ctx.path):
-            if p != ctx.hub and "threads" not in p.relative_to(ctx.path).parts and p.resolve() not in named:
+            if p != ctx.hub and not homelib.NOT_RULES & set(p.relative_to(ctx.path).parts) and p.resolve() not in named:
                 out.add(home, ctx.hub, 1, "hub", f"файл места не назван в хабе: {p.relative_to(ctx.path)}")
 
 
@@ -306,7 +306,7 @@ def check_interfaces(home, untiered, out):
     by_name = {}
     for r in untiered:
         parts = Path(r.rel).parts
-        if "threads" in parts:
+        if homelib.NOT_RULES & set(parts):
             continue
         stem = Path(r.rel).stem
         if parts[0] == "contexts" and "projects" in parts and stem not in names:

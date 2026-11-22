@@ -23,6 +23,8 @@ from . import frontmatter
 
 TIERS = ("import", "session", "action", "link")
 SKIP_DIRS = {"work", "node_modules", "__pycache__", "ext"}
+# folders of a context that hold no rules of the place: threads, its skills and tools
+NOT_RULES = {"threads", "skills", "tools"}
 QUIET_ENV = "DESK_HOOKS_OFF"
 
 
