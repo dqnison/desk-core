@@ -1,7 +1,7 @@
 """The session's checkout against its base branch: where it stands, bringing an idle
 checkout to the base, and whether another live session works in it.
 
-Branches are data of a place: `branches:` in `places/<place>/desk.yml` —
+Branches are data of a place: `branches:` in `workspaces/<place>/desk.yml` —
 `integration`, `production`, and `repos: {<repo>: {integration, production}}` for a
 repository that differs. No integration branch known — nothing is said.
 

@@ -1,5 +1,5 @@
 # Engine settings (desk-core README § «desk.yml»).
-# Portable layer: no names of a place here (places/<place>/place-words.txt).
+# Portable layer: no names of a place here (workspaces/<place>/place-words.txt).
 portable: ['desk.md', 'process/**']
 # Shared triggers: a rule writes `when: [name]`.
 triggers:

@@ -33,8 +33,8 @@ class VerdictTest(unittest.TestCase):
 
 
 class SweepTest(HomeCase):
-    files = {"places/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
-             "places/work/desk.yml": "branches: {integration: main, production: main}\n"}
+    files = {"workspaces/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
+             "workspaces/work/desk.yml": "branches: {integration: main, production: main}\n"}
 
     def test_merged_pushed_tree_dropped_unless_in_work(self):
         root = self.tmp / "app"
@@ -84,8 +84,8 @@ class SweepTest(HomeCase):
 class ForeignCheckoutTest(HomeCase):
     """A command works in a known checkout of the place while the session is in another
     repository: that repository's layer will not arrive until the session moves."""
-    files = {"places/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
-             "places/mine/place.md": "---\nmatch: {default: true}\n---\n"}
+    files = {"workspaces/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
+             "workspaces/mine/place.md": "---\nmatch: {default: true}\n---\n"}
 
     def setUp(self):
         super().setUp()
@@ -112,7 +112,7 @@ class ForeignCheckoutTest(HomeCase):
     def test_silent_cases(self):
         self.assertEqual(self.found(f"git -C {self.api} log; cat {self.api}/x.php"), {})        # own repo
         self.assertEqual(self.found(f"git -C {self.api} log", cwd=self.api_tree), {})
-        self.assertEqual(self.found(f"cat {self.home}/places/work/projects/shop-web/a.md"), {})  # desk files
+        self.assertEqual(self.found(f"cat {self.home}/workspaces/work/projects/shop-web/a.md"), {})  # desk files
         self.assertEqual(self.found(f"git -C {self.web} log", cwd=self.home), {})                 # from the desk
         self.assertEqual(self.found(f"git -C {self.pet} log"), {})                                # another place
         mirror = git_repo(self.tmp.resolve() / "shop-web-mirror", "shop-web-mirror")

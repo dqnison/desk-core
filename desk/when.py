@@ -19,7 +19,7 @@ must match. Keys (primitives):
 Globs: `**` crosses directories, `*` and `?` do not; a trailing `/` means "anything
 under". An absolute (or `~`) glob matches the absolute path; a relative one matches
 the path relative to the file's checkout root or to DESK_HOME. For a repository
-rule (`places/<c>/projects/<repo>/`) a relative glob applies to that repository's
+rule (`workspaces/<c>/projects/<repo>/`) a relative glob applies to that repository's
 files only.
 """
 import fnmatch
@@ -522,7 +522,7 @@ NAMED_FILE = "desk.yml"
 
 def named_triggers(home, place=None):
     """Named triggers: name → `when:` entries, from `<home>/desk.yml` plus the active
-    place's `places/<place>/desk.yml` (its entries extend a root name). A portable
+    place's `workspaces/<place>/desk.yml` (its entries extend a root name). A portable
     rule says `when: [tracker]`; what a tracker is — which CLI, which API — the place
     says; where no place defines it, the rule does not fire."""
     out = {}
@@ -621,7 +621,7 @@ def repos_touched(call, session):
         text = re.sub(r"\b[a-z][a-z0-9+.-]*://\S+", " ", text)
         if homelib.is_inside(effective_cwd(call.command, call.cwd), session.home):
             # run from inside DESK_HOME, a relative path is a desk file too
-            # (`cat places/acme/projects/shop-api/x.md`), not a checkout that is gone
+            # (`cat workspaces/acme/projects/shop-api/x.md`), not a checkout that is gone
             text = re.sub(r"(?<![\w/~$.{}-])[\w.-]+(?:/[\w.*-]+)+", " ", text)
         repos |= {r for r in session.known_repos() if re.search(r"/" + re.escape(r) + r"(?![\w.-])", text)}
     return repos

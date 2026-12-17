@@ -4,9 +4,9 @@ DESK_HOME is the data root (rules, places, extensions); the engine ships no rule
 of its own. Layout the engine relies on:
 
     <home>/**/*.md                         a rule file is any .md with `tier:` (or `guard:`) in frontmatter
-    <home>/places/<name>/place.md      a place; `match:` says when it is active
-    <home>/places/<name>/projects/<repo>/  rules of one repository of that place
-    <home>/places/<name>/place-words.txt   names of that place (checks.place_words)
+    <home>/workspaces/<name>/place.md      a place; `match:` says when it is active
+    <home>/workspaces/<name>/projects/<repo>/  rules of one repository of that place
+    <home>/workspaces/<name>/place-words.txt   names of that place (checks.place_words)
     <home>/ext/*.py                        extensions (desk.ext)
 
 Everything else is the user's business.
@@ -89,8 +89,8 @@ class Rule:
     path: Path
     rel: str
     fm: dict
-    place: str = None          # places/<place>/…
-    repo: str = None             # places/<place>/projects/<repo>/…
+    place: str = None          # workspaces/<place>/…
+    repo: str = None             # workspaces/<place>/projects/<repo>/…
     error: str = None            # frontmatter did not parse
 
     @property
@@ -126,7 +126,7 @@ class Rule:
         return frontmatter.body(self.text())
 
 
-def _scope(rel_parts, root="places"):
+def _scope(rel_parts, root="workspaces"):
     if len(rel_parts) >= 3 and rel_parts[0] == root:
         ctx = rel_parts[1]
         if len(rel_parts) >= 5 and rel_parts[2] == "projects":
@@ -232,7 +232,7 @@ def _path_globs(m):
 
 
 def pick_place(places, session_dir, remotes):
-    """(place or None, basis). Order: session inside places/<name>/ of DESK_HOME →
+    """(place or None, basis). Order: session inside workspaces/<name>/ of DESK_HOME →
     `match.remote` (substring of `git remote -v`) or `match.path` (glob of the session
     dir) → the place with `match.default: true` → none (global rules only)."""
     here = Path(session_dir or ".").expanduser()
@@ -361,8 +361,9 @@ def _layout(home=None):
 
 
 def places_dir(home=None):
-    """The folder of places under DESK_HOME: `places`, or `layout: {places: <dir>}`."""
-    return str(_layout(home).get("places") or "places")
+    """The folder of workspaces under DESK_HOME: `workspaces`, or `layout: {workspaces: <dir>}`."""
+    lay = _layout(home)
+    return str(lay.get("workspaces") or lay.get("places") or "workspaces")
 
 
 def hub_file(home=None):
@@ -371,7 +372,7 @@ def hub_file(home=None):
 
 
 def place_config(home, place):
-    """`places/<place>/desk.yml` — what a place adds (its named triggers)."""
+    """`workspaces/<place>/desk.yml` — what a place adds (its named triggers)."""
     if not place:
         return {}
     return _load_config(Path(home or desk_home()) / places_dir(home) / str(place) / CONFIG_FILE)

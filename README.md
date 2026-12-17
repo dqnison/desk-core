@@ -42,8 +42,8 @@ needed, and stops what must not be missed before it runs.
 | delivery, portion | a hook puts the rule's text into the model's context, in portions of up to 12 KB and 9k characters | Claude Code hides hook output longer than ~10k characters in a file the model does not see |
 | slot | one of four SessionStart runs: slot 0 — header and lines, slots 1–3 — a portion of `session` files each | one hook output is not enough for a session start |
 | guard | a check that denies a call or asks the human before it runs | an `action` rule arrives with the call's result and cannot change that call; a guard can |
-| place | a folder `places/<name>/` with its own rules â a job or personal projects â chosen by `git remote` or path | work rules stay apart from shared ones and leave with the job |
-| portable layer | rules outside `places/`, with no names of a place | they can move to the next job or be published |
+| place | a folder `workspaces/<name>/` with its own rules â a job or personal projects â chosen by `git remote` or path | work rules stay apart from shared ones and leave with the job |
+| portable layer | rules outside `workspaces/`, with no names of a place | they can move to the next job or be published |
 | reach | of the sessions where a rule's trigger fired, the share where its text was in context | a rule that does not arrive does not work |
 | thread | what lasts longer than a session: an intention, an inquiry without a decision — a file in `threads/` plus a line in `now.md`; `now.md` is a `session` rule | what was said in one chat is known in the next |
 
@@ -56,7 +56,7 @@ needed, and stops what must not be missed before it runs.
 | Tiers and `when:` | a rule is in context always (`import`), from session start (`session`) or at the action (`action`): a Bash command, a git subcommand, a file path, a prompt, a skill, an MCP tool |
 | Portions | Claude Code hides hook output longer than ~10k characters from the model, so a big rule is cut by sections into parts of up to 12 KB and 9k characters, the rest arrives with the next call; a rule is delivered once per session, once more after compaction empties the context, and again when its file changed since it was delivered |
 | `guard:` | `deny` or `ask` before a call: on the command, the commit message and subject, the written text, the paths, the tool input; the reason comes from the same rule file |
-| Places (`places/`) | work and personal rules apart: a place is chosen by `git remote` or path; a workplace has its own triggers, repositories and branches, and its names do not leak into portable rules |
+| Places (`workspaces/`) | work and personal rules apart: a place is chosen by `git remote` or path; a workplace has its own triggers, repositories and branches, and its names do not leak into portable rules |
 | Extensions (`ext/`) | Python checks where data is not enough, and your own lines on session events |
 
 **Tools:** `desk lint` — rule structure; `desk why` — what fires on a call; `desk measure` —
@@ -120,7 +120,7 @@ claude --plugin-dir ~/desk-core            # a session with the hooks, this run 
 ```
 
 The default desk: rules for git, tests, a task loop and threads, a safety pack, an
-example workplace `places/example/` (Acme, `git.example.com`, repo `shop-api`) and a
+example workplace `workspaces/example/` (Acme, `git.example.com`, repo `shop-api`) and a
 `personal` place. `desk why` runs the hook code on one call — rules that fire, guard
 decisions, what gets delivered — and executes nothing. Also: `--prompt 'make a commit'`,
 `--tool Edit billing/pay.py --content 'x'`, `--cwd <dir>`, `--exit-code` (2 on deny, 1
@@ -288,7 +288,7 @@ denies `git push --force` to `main`, `master` or `develop`. Switch either off wi
 ## Places: jobs, personal projects and repositories
 
 Everything tied to a workplace (hosting, tracker, repositories) lives in
-`places/<place>/`. The hub `places/<place>/place.md` says when the place is active:
+`workspaces/<place>/`. The hub `workspaces/<place>/place.md` says when the place is active:
 
 ```yaml
 ---
@@ -300,15 +300,15 @@ match:
 ---
 ```
 
-- Rules in `places/<place>/` apply only while the place is active; a session inside
-  `DESK_HOME/places/<place>/` is always that place.
-- Rules in `places/<place>/projects/<repo>/` apply when a call touches that
+- Rules in `workspaces/<place>/` apply only while the place is active; a session inside
+  `DESK_HOME/workspaces/<place>/` is always that place.
+- Rules in `workspaces/<place>/projects/<repo>/` apply when a call touches that
   repository (named from its remote), in a session of any place.
 - `skip_in: [desk, <place>]` on a `session` file: not delivered inside `DESK_HOME` or
   in the named place.
-- `places/<place>/place-words.txt` — names of the place (company, hosts) that must
+- `workspaces/<place>/place-words.txt` — names of the place (company, hosts) that must
   not leak into portable files (`portable` in `desk.yml`; default: everything outside
-  `places/`). An edit adding one is an `ask`; `desk lint` lists them.
+  `workspaces/`). An edit adding one is an `ask`; `desk lint` lists them.
 
 ## `desk.yml` — engine settings
 
@@ -325,13 +325,13 @@ interfaces: {local: 'how to run', …}  # desk lint: allowed file names in proje
 
 - **`portable`** — rules not tied to a workplace: they can move to the next job or be
   published, so the place's names (`place-words.txt`) are kept out of them.
-- **`interfaces`** — one layout for every repository: `places/<place>/projects/<repo>/local.md`
+- **`interfaces`** — one layout for every repository: `workspaces/<place>/projects/<repo>/local.md`
   always means "how to run it locally", `tests.md` — "how to run the tests", and so on.
   A shared rule points at "the project's `local.md`" without knowing the repository;
   so only names from the dictionary are allowed there, and a file of one name arrives
   at one tier everywhere.
 
-`places/<place>/desk.yml` defines triggers of the place under the same names: they
+`workspaces/<place>/desk.yml` defines triggers of the place under the same names: they
 add to the root ones while the place is active. A portable rule says `when: [tracker]`;
 the place says which CLI or API is its tracker. Where a place does not define the
 trigger, the rule stays silent.
@@ -354,7 +354,7 @@ checkout: {auto: true}            # an idle checkout (clean, pushed) is brought 
 worktree: {branch: 'wip/{name}'}  # branch of the session worktree; hook: desk init --hooks --worktree
 ```
 
-The place's branches go to `places/<place>/desk.yml`, e.g. `branches: {integration:
+The place's branches go to `workspaces/<place>/desk.yml`, e.g. `branches: {integration:
 develop, production: main, repos: {shop-api: {integration: dev}}}`. With them, session
 start says whether the checkout is on its base and which command brings it there
 (read-only unless `checkout: {auto: true}`; the branch is kept). The session worktree
@@ -367,7 +367,7 @@ after the release"), an inquiry that ended without a decision, an agreement for
 later. Without threads every session starts from zero.
 
 - **What it looks like.** A file `threads/<slug>.md` (about the desk at the root, about
-  a place under `places/<place>/threads/`) with `status: open` and a next-step
+  a place under `workspaces/<place>/threads/`) with `status: open` and a next-step
   section, and a line in the `now.md` next to it: a title, the state, a link.
 - **How it reaches a session.** `now.md` is a `session` rule: every session starts with
   the list of open threads, so `now.md` stays under 4 KB.
@@ -428,7 +428,7 @@ goes into a package (`ext/mylib/`): only `ext/*.py` load as extensions, and `ext
 | `desk export claude-rules --out <project>` | `action` rules triggered only by `paths:` as `.claude/rules/*.md` with a `paths:` field |
 
 `--home <dir>` picks another `DESK_HOME`. Export takes portable rules only (outside
-`places/`); guards and other triggers have no equivalent there and are skipped.
+`workspaces/`); guards and other triggers have no equivalent there and are skipped.
 
 ## Debugging
 

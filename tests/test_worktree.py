@@ -20,8 +20,8 @@ def commit(cwd, msg):
 class Repo(HomeCase):
     """A remote with production `master` and integration `develop`; a clone is the checkout."""
     files = {"desk.yml": "worktree: {branch: 'wip/{name}'}\n",
-             "places/acme/place.md": "---\nmatch: {default: true}\n---\n",
-             "places/acme/desk.yml": "branches: {integration: develop, production: master}\n"}
+             "workspaces/acme/place.md": "---\nmatch: {default: true}\n---\n",
+             "workspaces/acme/desk.yml": "branches: {integration: develop, production: master}\n"}
 
     def setUp(self):
         super().setUp()
@@ -65,7 +65,7 @@ class CreateTest(Repo):
         self.assertEqual(self.hook("one", self.repo), (0, first))
 
     def test_no_integration_falls_back_to_origin_head(self):
-        (self.home / "places/acme/desk.yml").write_text("")
+        (self.home / "workspaces/acme/desk.yml").write_text("")
         _, out = self.hook("plain", self.repo)
         self.assertEqual(sh(out.strip(), "rev-parse", "HEAD"), sh(self.repo, "rev-parse", "origin/master"))
 

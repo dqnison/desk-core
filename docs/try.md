@@ -44,7 +44,7 @@ desk init ~/desk-try
 
 Создаёт скелет `DESK_HOME` из [desk/template/](../desk/template/): правила про git, тесты,
 цикл задачи и нити ([что это](concepts.md#дополнения)), стартовый набор запретов `process/safety.md`, пример места работы
-`places/example/` (Acme, `git.example.com`, репозиторий `shop-api`) и личное место.
+`workspaces/example/` (Acme, `git.example.com`, репозиторий `shop-api`) и личное место.
 Правила шаблона — на английском.
 
 ```bash

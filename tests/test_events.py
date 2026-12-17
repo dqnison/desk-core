@@ -52,8 +52,8 @@ class NamedAndAlsoTest(HomeCase):
         self.assertEqual(got, ["process/c.md", "process/sensitive.md"])
 
     def test_place_defines_a_portable_trigger(self):
-        self.write({"places/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
-                    "places/acme/desk.yml": "triggers:\n  tracker:\n    - command: 'acme-tracker'\n",
+        self.write({"workspaces/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
+                    "workspaces/acme/desk.yml": "triggers:\n  tracker:\n    - command: 'acme-tracker'\n",
                     "process/tracker.md": "---\ntier: action\nwhen: [tracker]\n---\nreport rules\n"})
         rules = home.load_rules(self.home)
         call = wh.Call(tool="Bash", input={"command": "acme-tracker issue get DEMO-123"})
@@ -77,7 +77,7 @@ class EventsTest(HomeCase):
     files = {
         "ext/events.py": EXT,
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n---\ngit body\n",
-        "places/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\nhub\n",
+        "workspaces/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\nhub\n",
     }
 
     def tearDown(self):

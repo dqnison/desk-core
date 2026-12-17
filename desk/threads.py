@@ -2,7 +2,7 @@
 inquiry (template process/threads.md).
 
 A thread is `threads/<slug>.md` at DESK_HOME (about the desk itself) or under
-`places/<ctx>/threads/`. While open it is linked from the `now.md` next to its
+`workspaces/<ctx>/threads/`. While open it is linked from the `now.md` next to its
 `threads/` folder and has a `## Next` section (the next step); closed, it leaves
 `now.md`, gets `closed: <date>` and a line «**Closed <date>.** <decision>».
 Frontmatter: `status: open|closed`. Each `now.md` is a `session` rule: it loads at

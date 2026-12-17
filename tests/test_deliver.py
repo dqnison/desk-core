@@ -127,11 +127,11 @@ class HookTest(HomeCase):
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n  - prompt: '\\bcommit'\n---\n# Git\ngit body\n",
         "process/logs.md": "---\ntier: action\nwhen:\n  - tool: 'mcp__metrics*'\n    gate: true\n  - prompt: 'логи'\n---\nlogs body\n",
         "process/threads.md": "---\ntier: action\nwhen:\n  - paths: ['**/now.md']\n---\nthreads body\n",
-        "places/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
-        "places/acme/tracker.md": "---\ntier: action\nwhen:\n  - command: 'tracker-cli'\n---\nacme tracker\n",
-        "places/acme/projects/shop-api/local.md": "---\ntier: session\n---\nshop-api local\n",
-        "places/acme/projects/web/local.md": "---\ntier: session\n---\nweb local\n",
-        "places/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
+        "workspaces/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
+        "workspaces/acme/tracker.md": "---\ntier: action\nwhen:\n  - command: 'tracker-cli'\n---\nacme tracker\n",
+        "workspaces/acme/projects/shop-api/local.md": "---\ntier: session\n---\nshop-api local\n",
+        "workspaces/acme/projects/web/local.md": "---\ntier: session\n---\nweb local\n",
+        "workspaces/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
     }
 
     def setUp(self):
@@ -260,10 +260,10 @@ class HookTest(HomeCase):
         base = {"session_id": "s1", "cwd": str(self.api), "tool_name": "Bash",
                 "tool_input": {"command": cmd}, "tool_use_id": "t1"}
         self.assertEqual(run_hook({**base, "hook_event_name": "PreToolUse"}), {})
-        (self.home / "places/acme/now.md").write_text("# now\n", encoding="utf-8")
+        (self.home / "workspaces/acme/now.md").write_text("# now\n", encoding="utf-8")
         out = run_hook({**base, "hook_event_name": "PostToolUse", "tool_response": {}})
         self.assertIn("threads body", ctx_of(out))
-        self.assertIn("places/acme/now.md", ctx_of(out))
+        self.assertIn("workspaces/acme/now.md", ctx_of(out))
 
     def test_snapshot_roots_leave_out_an_untouched_home(self):
         git_checkout(self.home)

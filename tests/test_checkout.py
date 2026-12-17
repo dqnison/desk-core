@@ -26,8 +26,8 @@ def repo(tmp):
 
 
 class BranchesTest(HomeCase):
-    files = {"places/acme/place.md": "---\nmatch: {default: true}\n---\n",
-             "places/acme/desk.yml": "branches:\n  integration: develop\n  production: master\n"
+    files = {"workspaces/acme/place.md": "---\nmatch: {default: true}\n---\n",
+             "workspaces/acme/desk.yml": "branches:\n  integration: develop\n  production: master\n"
                                        "  repos:\n    scrape: {integration: main, production: main}\n"
                                        "    half: {integration: dev}\n"}
 

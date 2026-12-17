@@ -12,9 +12,9 @@ class HomeTest(HomeCase):
         "process/broken.md": "---\ntier: [unterminated\n---\n",
         "skills/x/SKILL.md": "---\nname: x\ndescription: &anchor not ours\n---\n",
         "work/DEMO-123/notes.md": "---\ntier: action\n---\nscratch is not walked\n",
-        "places/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme\n",
-        "places/acme/projects/shop-api/sensitive.md": "---\ntier: action\nwhen:\n  - paths: ['billing/**']\n---\n",
-        "places/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal\n",
+        "workspaces/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme\n",
+        "workspaces/acme/projects/shop-api/sensitive.md": "---\ntier: action\nwhen:\n  - paths: ['billing/**']\n---\n",
+        "workspaces/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal\n",
     }
 
     def test_rules_are_files_with_tier(self):
@@ -24,25 +24,25 @@ class HomeTest(HomeCase):
         self.assertIsNotNone(rules["process/broken.md"].error)
         self.assertNotIn("skills/x/SKILL.md", rules)      # unparsable but not a rule: ignored
         self.assertEqual(rules["process/git.md"].when, [{"git": "write"}])
-        s = rules["places/acme/projects/shop-api/sensitive.md"]
+        s = rules["workspaces/acme/projects/shop-api/sensitive.md"]
         self.assertEqual((s.place, s.repo, s.layer), ("acme", "shop-api", 0))
-        self.assertEqual((rules["places/acme/place.md"].layer, rules["desk.md"].layer), (1, 2))
+        self.assertEqual((rules["workspaces/acme/place.md"].layer, rules["desk.md"].layer), (1, 2))
 
     def test_context_by_remote_default_and_folder(self):
         ctxs = home.load_places(self.home)
         remotes = "origin\tgit@git.acme.example.com:team/shop-api.git (fetch)\n"
         self.assertEqual(home.pick_place(ctxs, "/src/shop-api", remotes)[0].name, "acme")
         self.assertEqual(home.pick_place(ctxs, "/src/pet", "")[0].name, "personal")
-        # a session inside places/<name>/ of DESK_HOME is that place, whatever the remote
-        self.assertEqual(home.pick_place(ctxs, self.home / "places/acme/projects", "")[0].name, "acme")
+        # a session inside workspaces/<name>/ of DESK_HOME is that place, whatever the remote
+        self.assertEqual(home.pick_place(ctxs, self.home / "workspaces/acme/projects", "")[0].name, "acme")
 
     def test_no_default_context(self):
-        self.write({"places/personal/place.md": "---\ntier: session\n---\n"})
+        self.write({"workspaces/personal/place.md": "---\ntier: session\n---\n"})
         ctx, basis = home.pick_place(home.load_places(self.home), "/src/pet", "")
         self.assertIsNone(ctx)
 
     def test_path_match(self):
-        self.write({"places/lab/place.md": "---\nmatch:\n  path: ['/src/lab/*']\n---\n"})
+        self.write({"workspaces/lab/place.md": "---\nmatch:\n  path: ['/src/lab/*']\n---\n"})
         ctx, basis = home.pick_place(home.load_places(self.home), "/src/lab/x/deep", "")
         self.assertEqual((ctx.name, basis), ("lab", "путь сессии"))
 
@@ -52,16 +52,16 @@ class HomeTest(HomeCase):
         self.assertEqual((s.place.name, s.repo, s.in_home), ("acme", "shop-api", False))
         self.assertEqual(s.known_repos(), ["shop-api"])
         rules = {r.rel: r for r in home.load_rules(self.home)}
-        self.assertTrue(home.in_scope(rules["places/acme/projects/shop-api/sensitive.md"], s))
-        self.assertFalse(home.in_scope(rules["places/personal/place.md"], s))
+        self.assertTrue(home.in_scope(rules["workspaces/acme/projects/shop-api/sensitive.md"], s))
+        self.assertFalse(home.in_scope(rules["workspaces/personal/place.md"], s))
         # the repo rule follows the repo into a session of another place
         other = home.session_from({"cwd": "/", "session_id": "s2"}, self.home)
         self.assertEqual(other.place.name, "personal")
-        rule = rules["places/acme/projects/shop-api/sensitive.md"]
+        rule = rules["workspaces/acme/projects/shop-api/sensitive.md"]
         self.assertTrue(home.in_scope(rule, other, {"shop-api"}))
         self.assertFalse(home.in_scope(rule, other))
         # a name two places share: only the active one decides
-        self.write({"places/personal/projects/shop-api/x.md": "---\ntier: session\n---\n"})
+        self.write({"workspaces/personal/projects/shop-api/x.md": "---\ntier: session\n---\n"})
         other = home.session_from({"cwd": "/", "session_id": "s3"}, self.home)
         self.assertFalse(home.in_scope(rule, other, {"shop-api"}))
 
@@ -95,7 +95,7 @@ class LayoutTest(HomeCase):
         "jobs/acme/job.md": "---\ntier: session\nmatch: {default: true}\n---\n# Acme\n",
         "jobs/acme/desk.yml": "triggers:\n  mr:\n    - command: 'glab'\n",
         "jobs/acme/projects/shop-api/local.md": "---\ntier: session\n---\n",
-        "places/old/place.md": "---\ntier: session\n---\n# not a place any more\n",
+        "workspaces/old/place.md": "---\ntier: session\n---\n# not a place any more\n",
     }
 
     def test_places_live_under_the_configured_folder(self):
@@ -104,5 +104,5 @@ class LayoutTest(HomeCase):
         rules = {r.rel: r for r in home.load_rules(self.home)}
         r = rules["jobs/acme/projects/shop-api/local.md"]
         self.assertEqual((r.place, r.repo), ("acme", "shop-api"))
-        self.assertIsNone(rules["places/old/place.md"].place)
+        self.assertIsNone(rules["workspaces/old/place.md"].place)
         self.assertIn("mr", home.place_config(self.home, "acme").get("triggers", {}))

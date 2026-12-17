@@ -24,8 +24,8 @@ Each rule says in its frontmatter when it must be in context:
 ## Map
 
 - `process/` — portable rules, no names of a workplace.
-- `places/<place>/` — what belongs to a place: hosting, tracker, repositories;
+- `workspaces/<place>/` — what belongs to a place: hosting, tracker, repositories;
   `place.md` says by `match:` when the place is active.
-- `places/<place>/projects/<repo>/` — facts of one repository.
+- `workspaces/<place>/projects/<repo>/` — facts of one repository.
 - `ext/` — checks in code where data cannot express them.
 - [now.md](now.md) — open threads.

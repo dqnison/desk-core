@@ -173,15 +173,15 @@ def check_places(home, out):
         if m is None:
             continue
         if not isinstance(m, dict):
-            out.add(home, c.hub, None, "places", "`match` must be a mapping")
+            out.add(home, c.hub, None, "workspaces", "`match` must be a mapping")
             continue
         unknown = [k for k in m if k not in MATCH_KEYS]
         if unknown:
-            out.add(home, c.hub, None, "places", f"unknown match keys: {', '.join(unknown)}")
+            out.add(home, c.hub, None, "workspaces", f"unknown match keys: {', '.join(unknown)}")
         if m.get("default") is True:
             defaults.append(c.name)
     if len(defaults) > 1:
-        out.add(home, Path(home) / homelib.places_dir(home), None, "places",
+        out.add(home, Path(home) / homelib.places_dir(home), None, "workspaces",
                 f"more than one default place: {', '.join(defaults)}")
 
 
@@ -296,7 +296,7 @@ def check_tiers(home, untiered, out):
 
 
 def check_interfaces(home, untiered, out):
-    """`interfaces:` of desk.yml — the vocabulary of file names under places/: on the
+    """`interfaces:` of desk.yml — the vocabulary of file names under workspaces/: on the
     repository layer (`projects/<repo>/`) a name comes from it, and a name means one
     thing on every layer, so it arrives with one tier."""
     names = homelib.config(home).get("interfaces")
