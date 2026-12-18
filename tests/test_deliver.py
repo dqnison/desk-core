@@ -127,11 +127,11 @@ class HookTest(HomeCase):
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n  - prompt: '\\bcommit'\n---\n# Git\ngit body\n",
         "process/logs.md": "---\ntier: action\nwhen:\n  - tool: 'mcp__metrics*'\n    gate: true\n  - prompt: 'логи'\n---\nlogs body\n",
         "process/threads.md": "---\ntier: action\nwhen:\n  - paths: ['**/now.md']\n---\nthreads body\n",
-        "workspaces/acme/place.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
+        "workspaces/acme/workspace.md": "---\ntier: session\nmatch: {remote: git.acme.example.com}\n---\n# Acme hub\n",
         "workspaces/acme/tracker.md": "---\ntier: action\nwhen:\n  - command: 'tracker-cli'\n---\nacme tracker\n",
         "workspaces/acme/projects/shop-api/local.md": "---\ntier: session\n---\nshop-api local\n",
         "workspaces/acme/projects/web/local.md": "---\ntier: session\n---\nweb local\n",
-        "workspaces/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
+        "workspaces/personal/workspace.md": "---\ntier: session\nmatch: {default: true}\n---\n# Personal hub\n",
     }
 
     def setUp(self):

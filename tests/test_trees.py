@@ -33,7 +33,7 @@ class VerdictTest(unittest.TestCase):
 
 
 class SweepTest(HomeCase):
-    files = {"workspaces/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
+    files = {"workspaces/work/workspace.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
              "workspaces/work/desk.yml": "branches: {integration: main, production: main}\n"}
 
     def test_merged_pushed_tree_dropped_unless_in_work(self):
@@ -84,8 +84,8 @@ class SweepTest(HomeCase):
 class ForeignCheckoutTest(HomeCase):
     """A command works in a known checkout of the place while the session is in another
     repository: that repository's layer will not arrive until the session moves."""
-    files = {"workspaces/work/place.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
-             "workspaces/mine/place.md": "---\nmatch: {default: true}\n---\n"}
+    files = {"workspaces/work/workspace.md": "---\nmatch: {remote: git.work.example.com}\n---\n",
+             "workspaces/mine/workspace.md": "---\nmatch: {default: true}\n---\n"}
 
     def setUp(self):
         super().setUp()

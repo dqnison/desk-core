@@ -7,11 +7,11 @@ rule files (see template/): no tool attribution in commits (`deny` in
 path" — is the derived compliance of any `ask` guard (desk.measure). The two that
 need code are here:
 
-- place-words: names of a place (`workspaces/<c>/place-words.txt`) do not appear in
+- place-words: names of a place (`workspaces/<c>/workspace-words.txt`) do not appear in
   the portable layer of DESK_HOME. Portable = `desk.portable` globs from the
   frontmatter of `<home>/desk.md`, default — every .md outside `workspaces/`.
   Prose only: code fences, inline code and link targets are skipped, and so is a
-  line with the marker `lint:place-ok`.
+  line with the marker `lint:workspace-ok`.
 - context-read-at-start: session files that did not fit the start slots were read
   before the first action.
 """
@@ -22,7 +22,7 @@ from . import ext, home as homelib
 from .frontmatter import as_list, prose, prose_lines
 from .when import Call, glob_match
 
-OK_MARK = "lint:place-ok"
+OK_MARK = "lint:workspace-ok"
 
 
 # --------------------------------------------------------------- place words

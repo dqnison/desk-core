@@ -8,7 +8,7 @@
   budget      — an action or session rule fits one portion (deliver.BUDGET); an import rule
                 is at most IMPORT_MAX bytes (it costs every session)
   places    — at most one `match.default`; `match` has known keys
-  hub         — a place's place.md names every file of the place (threads, skills and tools aside)
+  hub         — a place's workspace.md names every file of the place (threads, skills and tools aside)
   tier        — files matching `require_tier:` of desk.yml carry a `tier`
   interfaces  — with `interfaces:` in desk.yml: a repository file is named from it,
                 and one name arrives with one tier on every layer
@@ -276,7 +276,7 @@ def check_imports(home, rules, out):
 
 def check_hubs(home, out):
     """The hub of a place is the only map of its files: each .md under the place
-    (threads, skills and tools aside) is linked from place.md."""
+    (threads, skills and tools aside) is linked from workspace.md."""
     for ctx in homelib.load_places(home):
         text = ctx.hub.read_text(encoding="utf-8", errors="replace")
         named = {(ctx.path / t.partition("#")[0]).resolve()

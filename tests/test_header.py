@@ -46,7 +46,7 @@ class HookHeaderTest(HomeCase):
         "desk.yml": "header: true\n",
         "desk.md": "---\ntier: import\n---\n# Entry\n",
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n---\ngit\n",
-        "workspaces/personal/place.md": "---\ntier: session\nmatch: {default: true}\n---\nhub\n",
+        "workspaces/personal/workspace.md": "---\ntier: session\nmatch: {default: true}\n---\nhub\n",
         "ext/rows.py": """
 from desk import ext
 

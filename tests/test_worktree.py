@@ -20,7 +20,7 @@ def commit(cwd, msg):
 class Repo(HomeCase):
     """A remote with production `master` and integration `develop`; a clone is the checkout."""
     files = {"desk.yml": "worktree: {branch: 'wip/{name}'}\n",
-             "workspaces/acme/place.md": "---\nmatch: {default: true}\n---\n",
+             "workspaces/acme/workspace.md": "---\nmatch: {default: true}\n---\n",
              "workspaces/acme/desk.yml": "branches: {integration: develop, production: master}\n"}
 
     def setUp(self):

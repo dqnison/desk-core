@@ -288,7 +288,7 @@ denies `git push --force` to `main`, `master` or `develop`. Switch either off wi
 ## Places: jobs, personal projects and repositories
 
 Everything tied to a workplace (hosting, tracker, repositories) lives in
-`workspaces/<place>/`. The hub `workspaces/<place>/place.md` says when the place is active:
+`workspaces/<place>/`. The hub `workspaces/<place>/workspace.md` says when the place is active:
 
 ```yaml
 ---
@@ -306,7 +306,7 @@ match:
   repository (named from its remote), in a session of any place.
 - `skip_in: [desk, <place>]` on a `session` file: not delivered inside `DESK_HOME` or
   in the named place.
-- `workspaces/<place>/place-words.txt` — names of the place (company, hosts) that must
+- `workspaces/<place>/workspace-words.txt` — names of the place (company, hosts) that must
   not leak into portable files (`portable` in `desk.yml`; default: everything outside
   `workspaces/`). An edit adding one is an `ask`; `desk lint` lists them.
 
@@ -324,7 +324,7 @@ interfaces: {local: 'how to run', …}  # desk lint: allowed file names in proje
 ```
 
 - **`portable`** — rules not tied to a workplace: they can move to the next job or be
-  published, so the place's names (`place-words.txt`) are kept out of them.
+  published, so the place's names (`workspace-words.txt`) are kept out of them.
 - **`interfaces`** — one layout for every repository: `workspaces/<place>/projects/<repo>/local.md`
   always means "how to run it locally", `tests.md` — "how to run the tests", and so on.
   A shared rule points at "the project's `local.md`" without knowing the repository;

@@ -125,7 +125,7 @@ class FiredTest(HomeCase):
     files = {
         "process/git.md": "---\ntier: action\nwhen:\n  - git: write\n  - prompt: commit\n---\n",
         "process/logs.md": "---\ntier: action\nwhen:\n  - tool: 'mcp__metrics*'\n    gate: true\n---\n",
-        "workspaces/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
+        "workspaces/acme/workspace.md": "---\nmatch: {remote: example.com}\n---\n",
     }
 
     def test_fired_and_gate(self):
@@ -162,7 +162,7 @@ class FiredTest(HomeCase):
         self.assertEqual(wh.repos_touched(bash("curl https://git.example.com/acme/shop-api/-/merge_requests/1"), s),
                          set())
         # desk files are not repository work
-        self.assertEqual(wh.repos_touched(bash(f"cat {self.home}/workspaces/acme/place.md"), s), set())
+        self.assertEqual(wh.repos_touched(bash(f"cat {self.home}/workspaces/acme/workspace.md"), s), set())
         # …and a relative path is one too when the command runs inside DESK_HOME
         inside = str(self.home / "workspaces/acme")
         self.assertEqual(wh.repos_touched(bash("cat projects/shop-api/local.md", inside), s), set())

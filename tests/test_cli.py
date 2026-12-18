@@ -168,9 +168,9 @@ class LintTest(HomeCase):
         "process/e.md": "---\ntier: sometimes\n---\n",
         "process/f.md": "---\ntier: [x\n---\n",
         "process/big.md": "---\ntier: action\nwhen:\n  - tool: Bash\n---\n" + "x" * 13000,
-        "workspaces/a/place.md": "---\nmatch: {default: true, host: x}\n---\n",
-        "workspaces/b/place.md": "---\nmatch: {default: true}\n---\n",
-        "workspaces/b/place-words.txt": "Roadrunner\n",
+        "workspaces/a/workspace.md": "---\nmatch: {default: true, host: x}\n---\n",
+        "workspaces/b/workspace.md": "---\nmatch: {default: true}\n---\n",
+        "workspaces/b/workspace-words.txt": "Roadrunner\n",
         "process/leak.md": "---\ntier: session\n---\nship it to roadrunner\n",
     }
 
@@ -186,7 +186,7 @@ class LintTest(HomeCase):
             ("process/e.md", "frontmatter"),
             ("process/f.md", "frontmatter"),
             ("process/big.md", "budget"),
-            ("workspaces/a/place.md", "workspaces"),
+            ("workspaces/a/workspace.md", "workspaces"),
             ("workspaces", "workspaces"),             # two defaults
             ("process/leak.md", "place-words"),
         }
@@ -210,7 +210,7 @@ class StructureLintTest(HomeCase):
         "desk.yml": "require_tier: ['process/*.md']\ninterfaces:\n  local: run it locally\n  place: hub\n",
         "process/a.md": "# no tier\n",
         "process/local.md": "---\ntier: action\n---\n# l\n",
-        "workspaces/acme/place.md": "---\nmatch: {default: true}\n---\n[l](projects/shop/local.md) [x](projects/shop/notes.md)\n",
+        "workspaces/acme/workspace.md": "---\nmatch: {default: true}\n---\n[l](projects/shop/local.md) [x](projects/shop/notes.md)\n",
         "workspaces/acme/projects/shop/local.md": "---\ntier: session\n---\n# l\n",
         "workspaces/acme/projects/shop/notes.md": "# n\n",
         "workspaces/acme/stray.md": "# s\n",
@@ -221,7 +221,7 @@ class StructureLintTest(HomeCase):
         got = {(rel, check, msg.split(":")[0]) for rel, _, check, msg in lint.run(self.home)
                if check in ("hub", "tier", "interfaces")}
         self.assertEqual(got, {
-            ("workspaces/acme/place.md", "hub", "файл места не назван в хабе"),     # stray.md
+            ("workspaces/acme/workspace.md", "hub", "файл места не назван в хабе"),     # stray.md
             ("process/a.md", "tier", "нет tier"),
             ("workspaces/acme/projects/shop/notes.md", "interfaces", "имя 'notes' не из словаря интерфейсов desk.yml"),
             ("process/local.md", "interfaces",
@@ -314,8 +314,8 @@ class MeasureTest(HomeCase):
     files = {
         "process/git.md": (ROOT / "desk/template/process/git.md").read_text(),
         "process/threads.md": (ROOT / "desk/template/process/threads.md").read_text(),
-        "workspaces/acme/place.md": "---\nmatch: {default: true}\n---\n",
-        "workspaces/acme/place-words.txt": "Roadrunner\n",
+        "workspaces/acme/workspace.md": "---\nmatch: {default: true}\n---\n",
+        "workspaces/acme/workspace-words.txt": "Roadrunner\n",
     }
 
     def transcript(self, name, lines):
@@ -373,7 +373,7 @@ class TriggerReachTest(MeasureTest):
     files = {**MeasureTest.files,
              "desk.yml": "triggers:\n  commit:\n    - git: write\n  deploy:\n    - command: '\\bkubectl\\b'\n",
              "process/c.md": "---\ntier: action\nwhen: [commit]\n---\nc body\n",
-             "workspaces/other/place.md": "---\nmatch: {remote: other.example.com}\n---\n",
+             "workspaces/other/workspace.md": "---\nmatch: {remote: other.example.com}\n---\n",
              "workspaces/other/o.md": "---\ntier: action\nwhen: [commit]\n---\no body\n"}
     test_iter_session = test_reach = test_compliance = None    # MeasureTest's own, run there
 

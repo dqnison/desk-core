@@ -4,9 +4,9 @@ DESK_HOME is the data root (rules, places, extensions); the engine ships no rule
 of its own. Layout the engine relies on:
 
     <home>/**/*.md                         a rule file is any .md with `tier:` (or `guard:`) in frontmatter
-    <home>/workspaces/<name>/place.md      a place; `match:` says when it is active
+    <home>/workspaces/<name>/workspace.md      a place; `match:` says when it is active
     <home>/workspaces/<name>/projects/<repo>/  rules of one repository of that place
-    <home>/workspaces/<name>/place-words.txt   names of that place (checks.place_words)
+    <home>/workspaces/<name>/workspace-words.txt   names of that place (checks.place_words)
     <home>/ext/*.py                        extensions (desk.ext)
 
 Everything else is the user's business.
@@ -190,7 +190,7 @@ class Place:
     name: str
     path: Path
     fm: dict = field(default_factory=dict)
-    hub_name: str = "place.md"
+    hub_name: str = "workspace.md"
 
     @property
     def match(self):
@@ -207,7 +207,7 @@ class Place:
 
     def words(self):
         """Names of this place that must not leak into other layers."""
-        f = self.path / "place-words.txt"
+        f = self.path / "workspace-words.txt"
         try:
             raw = f.read_text(encoding="utf-8").splitlines()
         except OSError:
@@ -367,8 +367,8 @@ def places_dir(home=None):
 
 
 def hub_file(home=None):
-    """The file that makes a folder a place: `place.md`, or `layout: {hub: <file>}`."""
-    return str(_layout(home).get("hub") or "place.md")
+    """The file that makes a folder a place: `workspace.md`, or `layout: {hub: <file>}`."""
+    return str(_layout(home).get("hub") or "workspace.md")
 
 
 def place_config(home, place):

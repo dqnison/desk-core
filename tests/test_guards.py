@@ -71,7 +71,7 @@ guard:
 class GuardDataTest(HomeCase):
     files = {
         "process/git.md": GIT_RULE,
-        "workspaces/acme/place.md": "---\nmatch: {remote: git.acme.example.com}\n---\n",
+        "workspaces/acme/workspace.md": "---\nmatch: {remote: git.acme.example.com}\n---\n",
         "workspaces/acme/projects/shop-api/sensitive.md": """---
 tier: action
 when:
@@ -223,8 +223,8 @@ def no_force(call, session):
 
 class PlaceWordsTest(HomeCase):
     files = {
-        "workspaces/acme/place.md": "---\nmatch: {remote: example.com}\n---\n",
-        "workspaces/acme/place-words.txt": "acme-internal  # company codename\nRoadrunner\n",
+        "workspaces/acme/workspace.md": "---\nmatch: {remote: example.com}\n---\n",
+        "workspaces/acme/workspace-words.txt": "acme-internal  # company codename\nRoadrunner\n",
         "process/rule.md": "---\ntier: session\n---\n# Rule\n",
     }
 
@@ -236,7 +236,7 @@ class PlaceWordsTest(HomeCase):
         self.assertIn("Roadrunner", got[0].reason)
         self.assertEqual(guards.evaluate([], w("workspaces/acme/x.md", "roadrunner"), s), [])
         self.assertEqual(guards.evaluate([], w("process/rule.md", "`roadrunner` [x](roadrunner.md)"), s), [])
-        self.assertEqual(guards.evaluate([], w("process/rule.md", "roadrunner <!-- lint:place-ok -->"), s), [])
+        self.assertEqual(guards.evaluate([], w("process/rule.md", "roadrunner <!-- lint:workspace-ok -->"), s), [])
 
     def test_portable_from_config(self):
         self.write({"desk.md": "---\ntier: import\n---\n", "desk.yml": "portable: ['process/**']\n"})
